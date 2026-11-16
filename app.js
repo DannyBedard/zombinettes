@@ -7,7 +7,7 @@ const DEFAULTS = {
   mute: { quiz: false, word: false, read: false, sound: false, syllab: false, phrase: false, money: false, keys: false, figures: false, number: false, calc: false, compare: false, clock: false, trace: false, music: false },
   stars: 0, stickers: {}, sessions: 0, progress: {}, sessionLength: 8, newPerSession: 3,
   math: { numMax: 199, firstMax: 20, addMax: 10, sub: true, visual: true, length: 8 },
-  mathStats: { quiz: { ok: 0, ko: 0 }, number: { ok: 0, ko: 0 }, calc: { ok: 0, ko: 0 }, trace: { ok: 0, ko: 0 }, read: { ok: 0, ko: 0 }, sound: { ok: 0, ko: 0 }, syllab: { ok: 0, ko: 0 }, phrase: { ok: 0, ko: 0 }, money: { ok: 0, ko: 0 }, keys: { ok: 0, ko: 0 }, figures: { ok: 0, ko: 0 }, compare: { ok: 0, ko: 0 }, clock: { ok: 0, ko: 0 }, music: { ok: 0, ko: 0 } },
+  mathStats: { quiz: { ok: 0, ko: 0 }, number: { ok: 0, ko: 0 }, calc: { ok: 0, ko: 0 }, trace: { ok: 0, ko: 0 }, read: { ok: 0, ko: 0 }, sound: { ok: 0, ko: 0 }, syllab: { ok: 0, ko: 0 }, phrase: { ok: 0, ko: 0 }, money: { ok: 0, ko: 0 }, keys: { ok: 0, ko: 0 }, figures: { ok: 0, ko: 0 }, compare: { ok: 0, ko: 0 }, clock: { ok: 0, ko: 0 }, music: { ok: 0, ko: 0 }, tens: { ok: 0, ko: 0 }, missing: { ok: 0, ko: 0 }, order: { ok: 0, ko: 0 }, pattern: { ok: 0, ko: 0 } },
   trace: { lower: true, upper: true, digits: true, nums: true, cursive: true, cwords: true, length: 6 },
   read: { level: 2 }, sound: { rime: true, debut: true }, phrase: { max: 4 }, money: { level: 1 }, keys: { level: 3 }, daily: null, days: [], cabin: { items: [], visitors: [] }, zomb: null, streak: { n: 0, last: "" }, mixCount: {}, cmp: { max: 1000 }, clock: { level: 1 }, music: { pitch: true, rhythm: true, instr: true, level: 2 },
   plays: { word: 0, read: 0, sound: 0, syllab: 0, phrase: 0, money: 0, keys: 0, figures: 0, number: 0, calc: 0, compare: 0, clock: 0, trace: 0, music: 0 },
@@ -22,8 +22,12 @@ const ACTIVITIES = [
   ["sonsref", "Les sons", "🔤", "#0e7490", "#f472b6", "Les lettres qui font un son"],
   ["trace", "Tracer les lettres", "✏️", "#14b8a6", "#8b5cf6", "Lettres, mots et attaché"],
   ["number", "Les nombres", "🔢", "#0ea5e9", "#22c55e", "Écoute et écris le nombre"],
+  ["tens", "Dizaines", "🧱", "#0284c7", "#f59e0b", "Barres de 10 et petits cubes"],
   ["calc", "Les calculs", "➕", "#f97316", "#ef4444", "Additions et soustractions"],
+  ["missing", "Nombre caché", "🕵️‍♀️", "#7c3aed", "#f97316", "3 + ? = 7"],
   ["compare", "Plus grand?", "🐊", "#16a34a", "#0ea5e9", "Le plus grand, le plus petit"],
+  ["order", "En ordre", "🐭", "#0d9488", "#a855f7", "Du plus petit au plus grand"],
+  ["pattern", "Suites", "🎀", "#db2777", "#22c55e", "Qu'est-ce qui vient après?"],
   ["money", "Les sous", "🪙", "#ca8a04", "#64748b", "Compte l'argent"],
   ["clock", "L'heure", "🕒", "#6366f1", "#06b6d4", "Lis l'heure sur l'horloge"],
   ["formes", "Les formes", "🔺", "#db2777", "#60a5fa", "Carré, triangle, cercle…"],
@@ -45,7 +49,7 @@ const ACTIVITIES = [
 ];
 const CATS = [
   ["fr", "Français", "📚", "#7c3aed", "#ec4899", ["word", "read", "syllab", "sound", "phrase", "sonsref", "trace"]],
-  ["math", "Maths", "🧮", "#0ea5e9", "#22c55e", ["number", "calc", "compare", "money", "clock", "formes", "solides", "traceNum"]],
+  ["math", "Maths", "🧮", "#0ea5e9", "#22c55e", ["number", "tens", "calc", "missing", "compare", "order", "pattern", "money", "clock", "formes", "solides", "traceNum"]],
   ["mus", "Musique", "🎵", "#a855f7", "#f43f5e", ["pitch", "rhythm", "instr", "keys", "figures", "traceMus"]],
   ["dec", "Autre", "🌍", "#16a34a", "#f59e0b", ["vivant", "habitat", "meteo", "saisons", "avant", "couleurs", "emotions"], { noMix: true }]
 ];
@@ -66,7 +70,8 @@ const PRAISE_BY = {
   word: ["Bien écrit!", "Toutes les lettres sont là!", "Quelle belle orthographe!"], read: ["Bien lu!", "Tu lis comme une grande!", "Super lecture!"],
   sound: ["Tu as l'oreille fine!", "Bien entendu!"], syllab: ["Bien compté!", "Bon rythme!"], phrase: ["Belle phrase!", "Tout est dans le bon ordre!"],
   trace: ["Beau tracé!", "Quelle belle écriture!"], number: ["Bon nombre!", "Bien écouté!"], calc: ["Bon calcul!", "Tu comptes vite!"],
-  compare: ["Le crocodile est content!", "Miam! Bon choix!"], money: ["Bien compté!", "Tu connais tes sous!"], clock: ["Tu sais lire l'heure!", "Bonne heure!"],
+  compare: ["Le crocodile est content!", "Miam! Bon choix!"], tens: ["Bien construit!", "Tu connais tes dizaines!"], missing: ["Tu as trouvé le nombre caché!", "Détective des nombres!"],
+  order: ["Tout est en ordre!", "Bien placé!"], pattern: ["Tu as trouvé la suite!", "Quel bon œil!"], money: ["Bien compté!", "Tu connais tes sous!"], clock: ["Tu sais lire l'heure!", "Bonne heure!"],
   keys: ["Bonne note!", "Belle oreille de pianiste!"], figures: ["Tu connais tes notes!", "Bien trouvé!"], music: ["Belle oreille!", "Quelle musicienne!"], quiz: ["Bien trouvé!", "Tu as tout compris!"]
 };
 const PRAISE_RETRY = ["Tu as persévéré!", "Bien essayé, c'est ça!", "Tu ne lâches pas, bravo!"], PRAISE_ROW = { 3: "Trois de suite!", 5: "Cinq de suite! Wow!", 8: "Huit de suite! Incroyable!" };
@@ -109,9 +114,12 @@ const CONSIGNE = {
   syllab: "Écoute le mot, puis tape une fois sur le tambour pour chaque syllabe.",
   number: "Écoute bien le nombre, puis écris-le avec les chiffres.",
   calc: "Écoute le calcul et écris la réponse.",
+  missing: "Trouve le nombre caché.",
   clock: "Regarde bien les aiguilles de l'horloge.",
-  trace: "Trace la lettre ou le chiffre avec ton doigt."
+  trace: "Trace la lettre ou le chiffre avec ton doigt.",
+  tens: it => it.sub === "build" ? "Touche la barre de dix ou le petit cube pour faire le nombre." : null
 };
+function consigneOf(it) { const c = CONSIGNE[it.kind]; return typeof c === "function" ? c(it) : c; }
 
 let S = load();
 let PACKS = { 1: [], 2: [], 3: [] };
@@ -322,6 +330,14 @@ const GAMES = {
   number: { prompt: it => numberParts(it.n), reveal: (it, t) => (padBad(t), { shown: t, spoken: ["Le nombre est", ...numberParts(t)] }) },
   calc: { prompt: it => [...numberParts(it.a), it.op === "+" ? "plus" : "moins", ...numberParts(it.b)],
     reveal: (it, t) => (padBad(t), { shown: `${it.a} ${it.op} ${it.b} = ${t}`, spoken: [...GAMES.calc.prompt(it), "ça fait", ...numberParts(t)] }) },
+  missing: { prompt: it => [...numberParts(it.a), it.op === "+" ? "plus combien" : "moins combien", "ça fait", ...numberParts(it.c)],
+    reveal: (it, t) => (padBad(t), { shown: `${it.a} ${it.op} ${t} = ${it.c}`, spoken: [...numberParts(it.a), it.op === "+" ? "plus" : "moins", ...numberParts(t), "ça fait", ...numberParts(it.c)] }) },
+  tens: { prompt: it => it.sub === "read" ? ["Compte les barres de dix et les petits cubes. Combien ça fait?"] : ["Fais le nombre", ...numberParts(it.n)], once: it => it.sub === "read", speakReveal: true,
+    reveal: (it, t) => { if (it.sub === "read") padBad(t); else $("#board").innerHTML = blocksHtml(Math.floor(it.n / 10), it.n % 10); return { shown: `${tensLabel(it.n)} = ${it.n}`, spoken: [...tensParts(it.n), "ça fait", ...numberParts(it.n)] }; } },
+  order: { prompt: () => ["Place les nombres du plus petit au plus grand."], once: true, speakReveal: true, praise: it => it.sorted.flatMap(numberParts),
+    reveal: it => ({ shown: it.sorted.join(" &lt; "), spoken: it.sorted.flatMap(numberParts) }) },
+  pattern: { prompt: it => [it.sub === "hole" ? "Qu'est-ce qui manque?" : "Qu'est-ce qui vient après?"], once: true,
+    reveal: (it, t) => { const q = $("#pq"); if (q) { q.textContent = t; q.classList.add("ok"); } return { shown: it.seq.map(x => x === null ? `<b>${t}</b>` : x).join(" "), spoken: [] }; } },
   compare: { prompt: () => ["Le crocodile mange toujours le plus grand nombre. Choisis la bonne bouche."], once: true, speakReveal: true, praise: it => cmpSentence(it),
     reveal: (it, t) => { $("#cslot").innerHTML = crocSvg(t); return { shown: `${it.a} ${{ gt: "&gt;", lt: "&lt;", eq: "=" }[t]} ${it.b}`, spoken: cmpSentence(it) }; } },
   money: { prompt: it => it.sub === "find" ? ["Touche la pièce de", ...coinWords(it.value)] : it.sub === "count" ? ["Compte l'argent. Combien ça fait?"] : ["Compte l'argent et écris combien ça fait."], once: it => it.sub !== "find",
@@ -661,6 +677,67 @@ function buildCompareSession() {
   }
   return items;
 }
+function buildMissingSession() {
+  const m = S.math, items = [];
+  for (let i = 0; i < m.length; i++) {
+    const b = rand(1, m.addMax);
+    let a = rand(0, m.firstMax), op = "+";
+    if (m.sub && Math.random() < 0.4) { op = "−"; a = rand(b, Math.max(b, m.firstMax)); }
+    items.push({ kind: "missing", a, op, c: op === "+" ? a + b : a - b, answer: String(b) });
+  }
+  return items;
+}
+function buildTensSession() {
+  const max = Math.min(99, Math.max(20, S.math.numMax));
+  return shuffle(Array.from({ length: S.math.length }, (_, i) => { const n = rand(11, max); return { kind: "tens", sub: i % 2 ? "build" : "read", n, answer: String(n) }; }));
+}
+const plural = (n, w) => n > 1 ? w + "s" : w;
+function tensLabel(n) { const d = Math.floor(n / 10), u = n % 10; return `${d} ${plural(d, "dizaine")} et ${u} ${plural(u, "unité")}`; }
+function tensParts(n) { const d = Math.floor(n / 10), u = n % 10; return [String(d), plural(d, "dizaine"), "et", String(u), plural(u, "unité")]; }
+function blocksHtml(t, u) {
+  const ten = k => `<span class="ten" data-b="t" data-k="${k}">${"<i></i>".repeat(10)}</span>`, one = k => `<span class="one" data-b="u" data-k="${k}"></span>`;
+  return `<div class="blocks">${Array.from({ length: t }, (_, k) => ten(k)).join("")}${u ? `<div class="ones">${Array.from({ length: u }, (_, k) => one(k)).join("")}</div>` : ""}</div>`;
+}
+function setupTens(it) {
+  if (it.sub === "read") return setupPad(it);
+  let t = 0, u = 0; const hist = [], board = $("#board");
+  const draw = () => { board.innerHTML = blocksHtml(t, u); const fb = $("#fb"); if (fb.querySelector(".zthink")) { fb.className = "feedback"; fb.textContent = ""; } };
+  const add = k => { if (session.locked) return; if (k === "t" && t < 9) t++; else if (k === "u" && u < 19) u++; else return; hist.push(k); draw(); };
+  $("#addTen").onclick = () => add("t"); $("#addOne").onclick = () => add("u");
+  board.onclick = e => { const b = e.target.closest("[data-b]"); if (!b || session.locked) return; if (b.dataset.b === "t") t--; else u--; hist.splice(hist.lastIndexOf(b.dataset.b), 1); draw(); };
+  $("#erase").onclick = () => { if (session.locked || !hist.length) return; if (hist.pop() === "t") t--; else u--; draw(); };
+  $("#ok").onclick = () => {
+    if (session.locked || !(t || u)) return;
+    if (u >= 10 && t * 10 + u === it.n) { thinkFb("", "Échange dix petits cubes contre une barre de dix!"); chatter("tens", ["Échange dix petits cubes contre une barre de dix!"]); return; }
+    check(it, String(t * 10 + u));
+  };
+}
+function buildOrderSession() {
+  const max = Math.max(20, S.math.numMax), items = [];
+  for (let i = 0; i < S.math.length; i++) {
+    const k = i < 3 ? 3 : 4, base = rand(0, max), set = new Set();
+    while (set.size < k) set.add(max > 30 && Math.random() < 0.5 ? Math.min(max, Math.max(0, base + rand(-15, 15))) : rand(0, max));
+    const sorted = [...set].sort((a, b) => a - b).map(String);
+    items.push({ kind: "order", sorted, answer: sorted.join(" ") });
+  }
+  return items;
+}
+const PAT_SETS = [["🧟‍♀️", "🎀", "⭐", "💜"], ["🎃", "👻", "🦇", "🌙"], ["🍭", "🍩", "🧁", "🍓"], ["🐱", "🐶", "🐰", "🦄"], ["🔺", "🟦", "🟡", "💚"], ["🎤", "🎸", "🥁", "🎹"]];
+const PATTERNS = ["AB", "AAB", "ABB", "ABC", "AABB"];
+function buildPatternSession() {
+  const items = [];
+  for (let i = 0; i < S.math.length; i++) {
+    const p = pick(PATTERNS), set = shuffle(pick(PAT_SETS)), em = c => set["ABC".indexOf(c)];
+    const full = Array.from(p.repeat(p.length <= 2 ? 4 : 3)).map(em), sub = i % 3 === 2 ? "hole" : "next";
+    let seq, answer;
+    if (sub === "next") { const cut = rand(2 * p.length, full.length - 1); seq = [...full.slice(0, cut), null]; answer = full[cut]; }
+    else { const h = rand(p.length, full.length - 1); seq = full.map((x, k) => k === h ? null : x); answer = full[h]; }
+    const choices = [...new Set(Array.from(p).map(em))];
+    for (const x of set) if (choices.length < 3 && !choices.includes(x)) choices.push(x);
+    items.push({ kind: "pattern", sub, seq, choices: shuffle(choices), answer });
+  }
+  return items;
+}
 function crocSvg(v) {
   if (v === "eq") return `<svg class="croc" viewBox="0 0 120 100"><rect class="bar" x="20" y="30" width="80" height="13" rx="6.5"/><rect class="bar" x="20" y="57" width="80" height="13" rx="6.5"/></svg>`;
   const teeth = (x1, y1, x2, y2, dir) => [0.12, 0.27, 0.42, 0.57, 0.72, 0.87].map(t => { const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t; return `<path class="tooth" d="M${(x - 3.5).toFixed(1)},${y.toFixed(1)} L${(x + 3.5).toFixed(1)},${(y + (y2 - y1) / 22).toFixed(1)} L${x.toFixed(1)},${(y + dir * 8).toFixed(1)}Z"/>`; }).join("");
@@ -708,7 +785,7 @@ function buildMusicSession(sub) {
   }
   return items;
 }
-const BUILDERS = { ...Object.fromEntries(Object.keys(QUIZ).map(k => [k, () => QUIZ[k]().slice(0, S.math.length)])), number: buildNumberSession, trace: buildTraceSession, traceNum: buildTraceNumSession, calc: buildCalcSession, read: buildReadSession, sound: buildSoundSession, syllab: buildSyllabSession, phrase: buildPhraseSession, money: buildMoneySession, keys: buildKeysSession, figures: buildFiguresSession, traceMus: buildTraceMusSession, compare: buildCompareSession, clock: buildClockSession, pitch: () => buildMusicSession("pitch"), rhythm: () => buildMusicSession("rhythm"), instr: () => buildMusicSession("instr") };
+const BUILDERS = { ...Object.fromEntries(Object.keys(QUIZ).map(k => [k, () => QUIZ[k]().slice(0, S.math.length)])), number: buildNumberSession, trace: buildTraceSession, traceNum: buildTraceNumSession, calc: buildCalcSession, read: buildReadSession, sound: buildSoundSession, syllab: buildSyllabSession, phrase: buildPhraseSession, money: buildMoneySession, keys: buildKeysSession, figures: buildFiguresSession, traceMus: buildTraceMusSession, compare: buildCompareSession, missing: buildMissingSession, tens: buildTensSession, order: buildOrderSession, pattern: buildPatternSession, clock: buildClockSession, pitch: () => buildMusicSession("pitch"), rhythm: () => buildMusicSession("rhythm"), instr: () => buildMusicSession("instr") };
 function gameItems(id, opt) {
   if (id === "word") return POOL.length || S.weekly.length ? buildWordSession() : [];
   if (id === "read") return buildReadSession(opt);
@@ -746,7 +823,7 @@ function readChooser() {
 const COMMON_PARTS = [...PRAISE, ...PRAISE_RETRY, ...Object.values(PRAISE_ROW), "Presque! Essaie encore.", "Oups! Reste sur le modèle.", "Écoute encore.", "À toi!", "Félicitations!", "Tu as gagné", "nouveaux abonnés", "nouvel abonné", "et un nouveau collant!"];
 function itemParts(it) {
   const g = GAMES[it.kind]; if (!g) return [];
-  try { return [CONSIGNE[it.kind], ANNONCE[it.kind], ...g.prompt(it), ...(g.praise ? g.praise(it) : []), ...(PRAISE_BY[it.kind] || [])]; } catch { return []; }
+  try { return [consigneOf(it), ANNONCE[it.kind], ...g.prompt(it), ...(g.praise ? g.praise(it) : []), ...(PRAISE_BY[it.kind] || [])]; } catch { return []; }
 }
 function sessionParts(items) { return [...items.slice(0, 2).flatMap(itemParts), ...COMMON_PARTS, ...items.slice(2).flatMap(itemParts)]; }
 function startSession(kind, opt) {
@@ -775,7 +852,7 @@ function nextItem() {
   const g = GAMES[it.kind], once = typeof g.once === "function" ? g.once(it) : g.once;
   const prompt = (it.kind === "calc" && S.mute.calc) || g.silent || (once && !first) ? [] : g.prompt(it);
   const ann = it.kind === "trace" ? (it.fig ? "Voici la note :" : it.num ? "Voici le nombre :" : it.word ? "Voici le mot en lettres attachées :" : it.cursive ? "Voici la lettre attachée :" : it.isDigit ? "Voici le chiffre :" : "Voici la lettre :") : ANNONCE[it.kind];
-  const consigne = it.kind === "trace" && it.fig ? "Trace la note avec ton doigt. Quand la tête est pleine, remplis-la." : it.kind === "trace" && it.cursive ? "Trace en lettres attachées avec ton doigt." : CONSIGNE[it.kind];
+  const consigne = it.kind === "trace" && it.fig ? "Trace la note avec ton doigt. Quand la tête est pleine, remplis-la." : it.kind === "trace" && it.cursive ? "Trace en lettres attachées avec ton doigt." : consigneOf(it);
   const intro = first || (it.kind === "trace" && !it.fig && it.cursive !== session.lastCursive);
   const parts = intro && !S.mute[it.kind] && consigne ? [consigne, { pause: 700 }, ...(ann ? [ann, { pause: 350 }] : []), ...prompt] : it.kind === "read" ? (first ? GAMES.read.prompt(it) : []) : prompt;
   session.seen.add(key); session.lastCursive = it.cursive;
@@ -807,17 +884,24 @@ const VIEWS = {
     : it.sub === "rhythm" ? `<div class="rhythm" id="rhythm">${it.pattern.map((p, k) => `<span data-k="${k}">${p === "ta" ? "♩" : p === "titi" ? "♫" : "𝄽"}<small>${p}</small></span>`).join("")}</div><button class="drum" id="drum">🥁</button>`
     : `<div class="cmpq">Quel instrument joue? 🎶</div><div class="choices ${it.choices.length > 3 ? "four" : ""}">${it.choices.map(([id, name, e]) => `<button class="choice emo" data-v="${id}">${e}<small>${name.replace(/^(le|la) /, "")}</small></button>`).join("")}</div>`,
   calc: it => `<div class="calc"><span class="na">${it.a}</span> ${it.op} <span class="${it.op === "+" ? "nb" : "nx"}">${it.b}</span> = <span id="num">?</span></div><div id="dots">${dots(it)}</div>${PAD}`,
-  number: () => `<div class="calc"><span id="num">?</span></div>${PAD}`
+  number: () => `<div class="calc"><span id="num">?</span></div>${PAD}`,
+  missing: it => `<div class="calc"><span class="na">${it.a}</span> ${it.op} <span id="num">?</span> = <span class="nb">${it.c}</span></div><div id="dots">${dots(it)}</div>${PAD}`,
+  tens: it => it.sub === "read" ? `<div class="board" id="board">${blocksHtml(Math.floor(it.n / 10), it.n % 10)}</div><div class="calc"><span id="num">?</span></div>${PAD}`
+    : `<div class="cmpq">Fais <b>${it.n}</b></div><div class="board build" id="board"></div>
+      <div class="blockbtns"><button class="btn blockbtn" id="addTen"><span class="ten mini">${"<i></i>".repeat(10)}</span>10</button><button class="btn blockbtn" id="addOne"><span class="one"></span>1</button></div>
+      <div class="actions"><button class="btn ghost small" id="erase">⌫</button><button class="btn mint small" id="ok">✓</button></div>`,
+  order: () => `<div class="slots phr" id="slots"></div><div class="orderhint"><span>🐭 petit</span><span>grand 🐘</span></div><div class="tiles phr" id="tiles"></div><div class="actions"><button class="btn ghost small" id="erase">⌫</button></div>`,
+  pattern: it => `<div class="pseq">${it.seq.map(x => x === null ? `<span class="pq" id="pq">?</span>` : `<span>${x}</span>`).join("")}</div><div class="choices">${it.choices.map(c => `<button class="choice emo" data-v="${c}">${c}</button>`).join("")}</div>`
 };
 const SETUPS = { word: it => S.mode === "tiles" ? setupTiles(it) : setupTyped(it), trace: it => setupTrace(it), syllab: it => setupSyllab(it), phrase: it => setupPhrase(it), keys: it => setupKeys(it),
-  music: it => it.sub === "rhythm" ? setupRhythm(it) : setupChoices(it), number: it => setupPad(it), calc: it => setupPad(it), money: it => it.sub === "pad" ? setupPad(it) : setupChoices(it) };
+  music: it => it.sub === "rhythm" ? setupRhythm(it) : setupChoices(it), number: it => setupPad(it), calc: it => setupPad(it), missing: it => setupPad(it), tens: it => setupTens(it), order: it => setupTileBoard(it, it.sorted, [], " "), money: it => it.sub === "pad" ? setupPad(it) : setupChoices(it) };
 function renderItem(it) {
   session.locked = false;
   const segs = session.items.map((_, k) => `<i class="${k < session.i ? "done" : k === session.i ? "cur" : ""}"></i>`).join("");
   const body = VIEWS[it.kind](it);
   view(`${topbar()}
     <div class="progress">${segs}</div>
-    <div class="stage"><div class="speakrow"><button class="mute ${S.mute[it.kind] ? "on" : ""}" id="mute">${S.mute[it.kind] ? "🔇" : "🗣️"}</button><button class="speak" id="speak">🔊</button>${it.kind === "calc" ? `<button class="mute eye ${S.math.visual ? "" : "on"}" id="eye">${S.math.visual ? "👀" : "🙈"}</button>` : `<span class="mute-spacer"></span>`}</div>
+    <div class="stage"><div class="speakrow"><button class="mute ${S.mute[it.kind] ? "on" : ""}" id="mute">${S.mute[it.kind] ? "🔇" : "🗣️"}</button><button class="speak" id="speak">🔊</button>${it.kind === "calc" || it.kind === "missing" ? `<button class="mute eye ${S.math.visual ? "" : "on"}" id="eye">${S.math.visual ? "👀" : "🙈"}</button>` : `<span class="mute-spacer"></span>`}</div>
     ${body}
     <div class="feedback" id="fb"></div></div>`);
   $("#back").onclick = home;
@@ -845,6 +929,7 @@ function setupChoices(it) {
     const b = e.target.closest(".choice"); if (!b || session.locked || b.classList.contains("gone")) return;
     if (it.kind === "compare") $("#cslot").innerHTML = crocSvg(b.dataset.v);
     b.classList.add(b.dataset.v === it.answer ? "ok" : "bad");
+    if (it.kind === "pattern" && b.dataset.v === it.answer) { $("#pq").textContent = it.answer; $("#pq").classList.add("ok"); }
     if (it.kind === "music" && it.sub === "pitch") playNotes([it.notes[+b.dataset.v]]);
     check(it, b.dataset.v);
   };
@@ -992,8 +1077,9 @@ function setupRhythm(it) {
   };
 }
 function dots(it) {
-  if (!S.math.visual || it.a + it.b > 20) return "";
   const d = (n, cls) => Array.from({ length: n }, () => `<span class="dot ${cls}"></span>`).join("");
+  if (it.kind === "missing") return !S.math.visual || Math.max(it.a, it.c) > 20 ? "" : it.op === "+" ? `<div class="dots">${d(it.a, "a")}${d(it.c - it.a, "x")}</div>` : `<div class="dots">${d(it.c, "a")}${d(it.a - it.c, "x")}</div>`;
+  if (!S.math.visual || it.a + it.b > 20) return "";
   if (it.op === "+") return `<div class="dots">${d(it.a, "a")}${d(it.b, "b")}</div>`;
   return `<div class="dots">${d(it.a - it.b, "a")}${d(it.b, "x")}</div>`;
 }
@@ -1137,7 +1223,7 @@ function check(it, answer) {
   if (session.locked) return;
   session.locked = true;
   const target = it.kind === "word" ? it.mot : it.answer;
-  const ok = it.kind === "word" ? norm(answer) === norm(target) : it.kind === "number" || it.kind === "calc" || it.kind === "money" ? String(parseInt(answer, 10)) === target : String(answer) === target;
+  const ok = it.kind === "word" ? norm(answer) === norm(target) : ["number", "calc", "money", "missing", "tens"].includes(it.kind) ? String(parseInt(answer, 10)) === target : String(answer) === target;
   const fb = $("#fb");
   const p = it.kind === "word" ? prog(it.key) : null;
   const sk = statKey(it), ms = it.kind === "word" ? null : (S.mathStats[sk] = S.mathStats[sk] || { ok: 0, ko: 0 });
@@ -1548,7 +1634,7 @@ function catScreen(id) {
 }
 function album() {
   const unlocked = Object.keys(S.stickers).length;
-  const kw = knownWords(), prog = [["📚", "mots que tu connais", kw.length], ["🔢", "bonnes réponses en maths", okTotal(["number", "calc", "compare", "money", "clock", "formes", "solides"])], ["🎵", "bonnes réponses en musique", okTotal(["music", "keys", "figures"])],
+  const kw = knownWords(), prog = [["📚", "mots que tu connais", kw.length], ["🔢", "bonnes réponses en maths", okTotal(["number", "calc", "compare", "money", "clock", "formes", "solides", "tens", "missing", "order", "pattern"])], ["🎵", "bonnes réponses en musique", okTotal(["music", "keys", "figures"])],
     ["✏️", "tracés réussis", okTotal(["trace"])], ["🌍", "bonnes réponses en découverte", okTotal(["quiz", "vivant", "habitat", "meteo", "saisons", "avant", "couleurs", "emotions"])], ["⭐", "défis du jour", S.days.length]];
   view(`<div class="section"><h1>Mes progrès</h1>
     <div class="progs">${prog.map(([ic, lb, n]) => `<div class="prog"><span>${ic}</span><b>${n}</b><small>${lb}</small></div>`).join("")}</div>
@@ -1747,7 +1833,7 @@ function parent() {
         <tr><td>Nombres réussis / ratés</td><td>${S.mathStats.number.ok} / ${S.mathStats.number.ko}</td></tr>
         <tr><td>Calculs réussis / ratés</td><td>${S.mathStats.calc.ok} / ${S.mathStats.calc.ko}</td></tr>
         <tr><td>Tracés réussis</td><td>${S.mathStats.trace.ok}</td></tr>
-        ${[["read", "Lecture"], ["sound", "Rimes et sons"], ["syllab", "Syllabes"], ["phrase", "Phrases"], ["money", "Sous"], ["keys", "Piano"], ["figures", "Notes de musique"], ["compare", "Plus grand"], ["clock", "Heure"], ["music", "Aigu, rythme, instruments"], ["quiz", "Découverte"]].map(([k, l]) => `<tr><td>${l} réussis / ratés</td><td>${S.mathStats[k].ok} / ${S.mathStats[k].ko}</td></tr>`).join("")}
+        ${[["read", "Lecture"], ["sound", "Rimes et sons"], ["syllab", "Syllabes"], ["phrase", "Phrases"], ["money", "Sous"], ["keys", "Piano"], ["figures", "Notes de musique"], ["compare", "Plus grand"], ["tens", "Dizaines"], ["missing", "Nombre caché"], ["order", "En ordre"], ["pattern", "Suites"], ["clock", "Heure"], ["music", "Aigu, rythme, instruments"], ["quiz", "Découverte"]].map(([k, l]) => `<tr><td>${l} réussis / ratés</td><td>${S.mathStats[k].ok} / ${S.mathStats[k].ko}</td></tr>`).join("")}
         <tr><td>Abonnés</td><td>${S.stars}</td></tr>
       </table>
       ${hard.length ? `<label>Mots difficiles</label><p>${hard.map(([k, p]) => `<span class="pill">${esc(k)} ×${p.ko}</span>`).join("")}</p>` : ""}

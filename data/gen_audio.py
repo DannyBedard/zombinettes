@@ -24,7 +24,7 @@ def items():
     for t in P["misc3"]: out.append((t, "+0%"))
     for w in json.load(open(os.path.join(ROOT, "data/syllabes.json"))): out.append((w["mot"], "-15%"))
     for t in P["misc4"]: out.append((t, "+0%"))
-    for t in P["misc6"]: out.append((t, "+0%"))
+    for t in P["misc6"] + P.get("misc7", []): out.append((t, "+0%"))
     for t in P.get("decouverte", []): out.append((t, "+0%"))
     for t in P.get("cabane", []): out.append((t, "+0%"))
     for t in P.get("graphs", []): out.append((t, "-10%"))
