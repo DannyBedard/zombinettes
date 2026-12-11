@@ -1283,15 +1283,15 @@ function markDaily(kind) {
 function weekHtml() {
   const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
   return `<div class="week">${["L", "M", "M", "J", "V", "S", "D"].map((l, k) => { const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + k), ds = dayStr(day), done = S.days.includes(ds);
-    return `<span class="${done ? "done" : ""} ${ds === dayStr(now) ? "today" : ""}"><i>${done ? "⭐" : ""}</i><small>${l}</small></span>`; }).join("")}</div>`;
+    return `<span class="${done ? "done" : ""} ${ds === dayStr(now) ? "today" : ""}"><i>${done ? kstar(true) : ""}</i><small>${l}</small></span>`; }).join("")}</div>`;
 }
 function statKey(it) { return it.kind === "quiz" ? it.sub : it.kind; }
 function knownWords() { const seen = new Set(); return POOL.concat(weeklyWords()).filter(w => !seen.has(w.key) && seen.add(w.key) && S.progress[w.key] && S.progress[w.key].box >= 2); }
 function okTotal(kinds) { return kinds.reduce((t, k) => t + (S.mathStats[k] ? S.mathStats[k].ok : 0), 0); }
 function progressNote() {
-  if (session.items.some(x => x.kind === "word")) { const n = knownWords().length; if (n) return { html: `📚 Tu connais maintenant <b>${n}</b> mot${n > 1 ? "s" : ""}!`, say: ["Tu connais maintenant", ...numberParts(n), "mots!"] }; }
+  if (session.items.some(x => x.kind === "word")) { const n = knownWords().length; if (n) return { html: `${ic("book")} Tu connais maintenant <b>${n}</b> mot${n > 1 ? "s" : ""}!`, say: ["Tu connais maintenant", ...numberParts(n), "mots!"] }; }
   const kinds = [...new Set(session.items.filter(x => x.kind !== "word").map(statKey))], n = okTotal(kinds);
-  return n ? { html: `⭐ <b>${n}</b> bonne${n > 1 ? "s" : ""} réponse${n > 1 ? "s" : ""} dans ces jeux depuis le début!`, say: ["Tu as maintenant", ...numberParts(n), "bonnes réponses!"] } : null;
+  return n ? { html: `${ic("star")} <b>${n}</b> bonne${n > 1 ? "s" : ""} réponse${n > 1 ? "s" : ""} dans ces jeux depuis le début!`, say: ["Tu as maintenant", ...numberParts(n), "bonnes réponses!"] } : null;
 }
 function endSession() {
   const missing = STICKERS.filter(x => !S.stickers[x]), sticker = missing.length && Math.random() < 0.8 ? pick(missing) : pick(STICKERS);
@@ -1301,16 +1301,18 @@ function endSession() {
   const up = maybeLevelUp(); save();
   const gained = session.good, note = progressNote();
   const reward = hasReward();
+  const nstars = session.total ? (gained >= session.total * 0.9 ? 3 : gained >= session.total * 0.6 ? 2 : 1) : 1;
   view(`${topbar()}
-    <div class="result"><div class="zombres">${zombinette(daily && daily.complete ? "dance" : "happy")}</div><h1>Félicitations!</h1>
-      ${gained ? `<div class="score">+${gained} <small>abonné${gained > 1 ? "s" : ""}</small></div>` : `<p class="tagline">Tu as travaillé fort!</p>`}
+    <div class="result"><div class="rays"></div><div class="zombres">${zombinette(daily && daily.complete ? "dance" : "happy")}</div>
+      <div class="kstars">${[1, 2, 3].map(k => kstar(k <= nstars)).join("")}</div>
+      ${ribbon("Félicitations!")}
+      ${gained ? `<div class="score">${ic("abonnes")}+${gained} <small>abonné${gained > 1 ? "s" : ""}</small></div>` : `<p class="tagline">Tu as travaillé fort!</p>`}
       <div class="toast"><span class="ic">${sticker}</span><div><div class="tt">Nouveau collant</div><div class="tn">${S.stickers[sticker] > 1 ? `Tu l'as ${S.stickers[sticker]} fois!` : "Il est dans ton album!"}</div></div></div>
       ${note ? `<p class="prognote">${note.html}</p>` : ""}
-      ${up ? `<div class="levelup">📚 Nouveaux mots débloqués!</div>` : ""}
-      ${daily && daily.complete ? `<div class="toast streak"><span class="ic">${daily.sticker || "⭐"}</span><div><div class="tt">Défi du jour réussi!</div><div class="tn">${daily.n} défi${daily.n > 1 ? "s" : ""} en tout${daily.sticker ? " · collant spécial!" : ""}</div></div></div>${weekHtml()}` : ""}
+      ${up ? `<div class="levelup">${ic("book")} Nouveaux mots débloqués!</div>` : ""}
+      ${daily && daily.complete ? `<div class="toast streak"><span class="ic">${daily.sticker || kstar(true)}</span><div><div class="tt">Défi du jour réussi!</div><div class="tn">${daily.n} défi${daily.n > 1 ? "s" : ""} en tout${daily.sticker ? " · collant spécial!" : ""}</div></div></div>${weekHtml()}` : ""}
     </div>
-    <button class="btn pink" id="next">${reward ? "Suivant ▶" : "🏠 Accueil"}</button>
-    <button class="btn ghost small" id="album">Voir mes collants</button>`);
+    <div class="endbtns"><button class="btn ghost round" id="album" aria-label="Voir mes collants">${ic("star")}<small>Collants</small></button><button class="btn pink big" id="next">${reward ? `Suivant ${ic("play")}` : `${ic("home")} Accueil`}</button></div>`);
   confetti(60); sfx("fanfare");
   chatter(session.kind, ["Félicitations!", ...(gained ? ["Tu as gagné", ...numberParts(gained), gained > 1 ? "nouveaux abonnés" : "nouvel abonné", "et un nouveau collant!"] : ["Tu as travaillé fort!", "Tu as gagné un nouveau collant!"]), ...(note ? note.say : []), ...(daily && daily.complete ? ["Défi du jour réussi!"] : [])]);
   $("#back").onclick = home; $("#album").onclick = album;
@@ -1318,7 +1320,7 @@ function endSession() {
 }
 function decoStep() {
   view(`${topbar()}<div class="result"><div class="cabinpick" id="cabinPick"></div></div>
-    <button class="btn pink" id="home">🏠 Accueil</button>`);
+    <div class="endbtns"><button class="btn pink big" id="home">${ic("home")} Accueil</button></div>`);
   $("#back").onclick = home; $("#home").onclick = home;
   if (!offerCabin($("#cabinPick"))) home();
 }
@@ -1500,13 +1502,13 @@ let cabinRoom = "zomb";
 function hasReward() { return !!(S.cabin.pending && rewardPool().length); }
 function cabinScreen(chosen) {
   if (!chosen && hasReward()) cabinRoom = "chambre";
-  const tabs = `<div class="row" style="justify-content:center">${[["zomb", "Zombidette"], ["chambre", "La chambre"]].map(([id, lb]) => `<button class="pill ${cabinRoom === id ? "on" : ""}" data-room="${id}">${lb}</button>`).join("")}</div>`;
+  const tabs = `<div class="roomtabs">${[["zomb", "Zombidette", "character"], ["chambre", "La chambre", "house"]].map(([id, lb, n]) => `<button class="pill ${cabinRoom === id ? "on" : ""}" data-room="${id}">${ic(n)} ${lb}</button>`).join("")}</div>`;
   if (cabinRoom === "zomb") return zombEditor(tabs);
   const d = Object.assign({}, DECOR_DEF, S.cabin.decor || {});
   const decoRow = part => { const opts = DECOR[part].filter(([did]) => decorOwned(part, did)); return opts.length > 1 ? `<div class="zopts">${opts.map(([did]) => `<button class="zopt deco ${d[part] === did ? "on" : ""}" data-part="${part}" data-d="${did}">${itemThumb(`${part}:${did}`)}</button>`).join("")}</div>` : ""; };
   const decos = ["mur", "sol", "fenetre"].map(decoRow).filter(Boolean).join("");
   const stored = (S.cabin.hidden || []).filter(id => S.cabin.items.includes(id));
-  view(`<div class="section"><h1>Zombidette</h1>${tabs}
+  view(`<div class="section cabinpg">${ribbon("Zombidette")}${tabs}
     ${hasReward() ? `<div class="cabinpick" id="cabinPickTab"></div>` : ""}
     <div class="cabinwrap roomwrap" id="room">${cabinSvg(true)}<div class="bin" id="bin"><i class="ki" style="--ki:url(img/kenney/ic/basket.png)"></i></div></div>
     <p class="tagline">${S.cabin.items.length ? "Glisse un objet pour le déplacer, ou dans le panier pour le ranger." : "La chambre est vide… Finis une partie pour choisir un objet!"}</p>
@@ -1556,7 +1558,7 @@ function zombEditor(tabs) {
     ? `<button class="zopt txt ${z[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}">${a}</button>`
     : `<button class="zopt ${z[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}" style="background:${key === "hands" && v === PEAU ? limbOf(z) : v}" aria-label="${a}"></button>`).join("")}</div></div>`;
   const rows = [["🧑", "Peau", sw("skin", ZOPT.skin)], ["💇‍♀️", "Cheveux", sw("style", ZOPT.style) + sw("hair", ZOPT.hair)], ["👗", "Vêtements", sw("outfit", ZOPT.outfit) + sw("dress", ZOPT.dress) + sw("dress2", ZOPT.dress2) + sw("motif", ZOPT.motif)], ["👟", "Souliers", sw("shoes", ZOPT.shoes)], ["🧤", "Mains", sw("hands", ZOPT.hands)], ["🎈", "Ballon", sw("acc", ZOPT.acc)]];
-  view(`<div class="section"><h1>Zombidette</h1>${tabs}
+  view(`<div class="section cabinpg">${ribbon("Zombidette")}${tabs}
     <div class="zedit"><div class="zprev" id="zprev">${zombinette("idle")}</div>
       <div class="zparts">${rows.map(([ic, lb, html]) => `<div class="zpart"><div class="zlab">${lb}</div>${html}</div>`).join("")}</div></div></div>`, "cabin");
   app.querySelectorAll("[data-room]").forEach(b => b.onclick = () => { cabinRoom = b.dataset.room; cabinScreen(true); });
@@ -1595,12 +1597,16 @@ function view(html, tab) {
   app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");
   if (tab) app.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => ({ home, album, cabin: cabinScreen, style: styleScreen, parent: pinScreen })[b.dataset.tab]());
 }
+const ic = n => `<i class="ki" style="--ki:url(img/kenney/ic/${n}.png)"></i>`;
+const kstar = on => `<img class="kstar ${on ? "" : "off"}" src="img/kenney/ui/${on ? "star" : "star-off"}.svg" alt="">`;
+const ribbon = (t, n) => `<h1 class="ribbon"><span class="rb">${n ? `<span class="rib-ic">${ic(n)}</span>` : ""}<span>${t}</span></span></h1>`;
+const CAT_HOST = { fr: ["owl", "book"], math: ["monkey", "plus"], mus: ["parrot", "music"], dec: ["frog", "flag"] };
 function tabbar(active) {
-  const tabs = [["home", "🏠", "Accueil"], ["cabin", "🧟‍♀️", "Zombidette"], ["album", "🌟", "Collants"], ["style", "🎨", "Style"], ["parent", "👤", "Parent"]];
-  return `<nav class="tabbar">${tabs.map(([id, ic, lb]) => `<button data-tab="${id}" class="${active === id ? "on" : ""}">${ic}${id === "cabin" && hasReward() ? `<span class="badge">${S.cabin.pending}</span>` : ""}<small>${lb}</small></button>`).join("")}</nav>`;
+  const tabs = [["home", "home", "Accueil"], ["cabin", "character", "Zombidette"], ["album", "star", "Collants"], ["style", "brush", "Style"], ["parent", "gear", "Parent"]];
+  return `<nav class="tabbar">${tabs.map(([id, n, lb]) => `<button data-tab="${id}" class="${active === id ? "on" : ""}"><span class="tb-ic">${ic(n)}</span>${id === "cabin" && hasReward() ? `<span class="badge">${S.cabin.pending}</span>` : ""}<small>${lb}</small></button>`).join("")}</nav>`;
 }
 function topbar(back = true) {
-  return `<div class="topbar">${back ? `<button class="back" id="back">←</button>` : "<span></span>"}<span class="stars" id="starsN" title="abonnés">👥 ${S.stars}</span></div>`;
+  return `<div class="topbar">${back ? `<button class="back" id="back" aria-label="Retour">${ic("back")}</button>` : "<span></span>"}<span class="stars" id="starsN" title="abonnés">👥 ${S.stars}</span></div>`;
 }
 function tileCard([id, title, ic, c1, c2]) {
   return `<button class="tilecard" data-g="${id}">
@@ -1613,10 +1619,13 @@ let greeted = false;
 function home() {
   stopAudio();
   const d = dailyState(), hello = pick(HELLOS), unlocked = Object.keys(S.stickers).length;
-  view(`<div class="hello"><div class="hellozomb">${zombinette("idle")}</div><div class="bubble">${hello}</div>
-      <div class="who"><div class="avatar">${avatarHtml()}</div><div><b>Zombidette</b><small>👥 ${S.stars} abonnés · 🌟 ${unlocked} collants</small></div></div></div>
-    <button class="daily ${d.done ? "complete" : ""}" data-g="daily"><div class="dh"><b>${d.done ? "Défi du jour réussi! 🎉" : "⭐ Défi du jour"}</b><span class="go">${d.done ? "🔁" : "▶"}</span></div>${weekHtml()}</button>
-    <div class="doors">${CATS.map(([id, t, ic, c1, c2]) => `<button class="door" data-cat="${id}" style="--c1:${c1};--c2:${c2}"><span>${ic}</span><b>${t}</b></button>`).join("")}</div>`, "home");
+  view(`<div class="home">
+    <div class="hello"><div class="spot"></div><div class="hellozomb">${zombinette("idle")}</div><div class="bubble">${hello}</div><div class="floor"><span>Zombidette</span></div></div>
+    <div class="homeside">
+      <div class="hud">${S.avatar ? `<div class="avatar">${avatarHtml()}</div>` : ""}<span class="cnt">${ic("abonnes")}<b>${S.stars}</b></span><span class="cnt gold">${ic("star")}<b>${unlocked}</b></span></div>
+      <button class="daily ${d.done ? "complete" : ""}" data-g="daily"><span class="dstar">${kstar(true)}</span><span class="dbody"><b>${d.done ? "Défi réussi!" : "Défi du jour"}</b>${weekHtml()}</span><span class="go">${ic(d.done ? "repeat" : "play")}</span></button>
+      <div class="doors">${CATS.map(([id, t, , c1, c2]) => `<button class="door" data-cat="${id}" style="--c1:${c1};--c2:${c2}"><img class="host" src="img/kenney/animaux/${CAT_HOST[id][0]}.png" alt=""><span class="dic">${ic(CAT_HOST[id][1])}</span><b>${t}</b></button>`).join("")}</div>
+    </div></div>`, "home");
   app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => startSession(b.dataset.g));
   app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catScreen(b.dataset.cat));
   if (!greeted) { greeted = true; setTimeout(() => { if ($(".hello")) say([hello]); }, 400); }
@@ -1628,8 +1637,8 @@ function home() {
 }
 function catScreen(id) {
   stopAudio();
-  const [, t, ic, c1, c2, games, opt] = CATS.find(c => c[0] === id);
-  view(`${topbar()}<div class="section"><h1>${ic} ${t}</h1></div>
+  const [, t, , c1, c2, games, opt] = CATS.find(c => c[0] === id);
+  view(`${topbar()}<div class="section cathead" style="--c1:${c1};--c2:${c2}"><img class="host" src="img/kenney/animaux/${CAT_HOST[id][0]}.png" alt="">${ribbon(t)}</div>
     <div class="grid">${opt && opt.noMix ? "" : `<button class="tilecard mixtile" data-g="mix:${id}"><div class="thumb" style="--c1:${c1};--c2:${c2}">🎲</div><div class="t">Mélange</div></button>`}${games.map(g => tileCard(ACTIVITIES.find(a => a[0] === g))).join("")}</div>`, "home");
   $("#back").onclick = home;
   app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => startSession(b.dataset.g));
@@ -1638,15 +1647,18 @@ function album() {
   const unlocked = Object.keys(S.stickers).length;
   const kw = knownWords(), prog = [["📚", "mots que tu connais", kw.length], ["🔢", "bonnes réponses en maths", okTotal(["number", "calc", "compare", "money", "clock", "formes", "solides", "tens", "missing", "order", "pattern"])], ["🎵", "bonnes réponses en musique", okTotal(["music", "keys", "figures"])],
     ["✏️", "tracés réussis", okTotal(["trace"])], ["🌍", "bonnes réponses en découverte", okTotal(["quiz", "vivant", "habitat", "meteo", "saisons", "avant", "couleurs", "emotions"])], ["⭐", "défis du jour", S.days.length]];
-  view(`<div class="section"><h1>Mes progrès</h1>
+  const pct = Math.round(unlocked / STICKERS.length * 100);
+  view(`<div class="section albumpg">${ribbon("Mes collants", "star")}
+    <div class="book">
+      <div class="achv-head"><span class="muted">Collants débloqués</span><b>${unlocked} / ${STICKERS.length}</b></div>
+      <div class="achv-bar"><div style="width:${pct}%"></div></div>
+      <div class="album">${STICKERS.map((s, k) => `<div class="sticker ${S.stickers[s] ? "" : "locked"}" style="--r:${(k * 37 % 9) - 4}deg">${S.stickers[s] ? s : "?"}${S.stickers[s] > 1 ? `<span class="count">×${S.stickers[s]}</span>` : ""}</div>`).join("")}</div>
+      <div class="achv-head"><span class="muted">Collants des défis du jour · ${S.days.length} défi${S.days.length > 1 ? "s" : ""} faits</span></div>
+      <div class="album special">${Object.entries(DAY_STICKERS).map(([n, st], k) => `<div class="sticker ${S.stickers[st] ? "" : "locked"}" style="--r:${k % 2 ? 3 : -3}deg">${S.stickers[st] ? st : "?"}<span class="count">${n} défis</span></div>`).join("")}</div>
+    </div>
+    <h2 class="tag">${ic("trophy")} Mes progrès</h2>
     <div class="progs">${prog.map(([ic, lb, n]) => `<div class="prog"><span>${ic}</span><b>${n}</b><small>${lb}</small></div>`).join("")}</div>
-    ${kw.length ? `<div class="kwords">${kw.slice(-24).map(w => `<span class="pill">${esc(w.mot)}</span>`).join("")}</div>` : ""}
-    <h1 style="margin-top:22px">Mes collants</h1>
-    <div class="achv-head"><span class="muted">Collants débloqués</span><b>${unlocked} / ${STICKERS.length}</b></div>
-    <div class="achv-bar"><div style="width:${Math.round(unlocked / STICKERS.length * 100)}%"></div></div>
-    <div class="album">${STICKERS.map(s => `<div class="sticker ${S.stickers[s] ? "" : "locked"}">${S.stickers[s] ? s : "🔒"}${S.stickers[s] > 1 ? `<span class="count">×${S.stickers[s]}</span>` : ""}</div>`).join("")}</div>
-    <div class="achv-head"><span class="muted">Collants des défis du jour · ${S.days.length} défi${S.days.length > 1 ? "s" : ""} faits</span></div>
-    <div class="album">${Object.entries(DAY_STICKERS).map(([n, st]) => `<div class="sticker ${S.stickers[st] ? "" : "locked"}">${S.stickers[st] ? st : "🔒"}<span class="count">${n} défis</span></div>`).join("")}</div></div>`, "album");
+    ${kw.length ? `<div class="kwords">${kw.slice(-24).map(w => `<span class="pill">${esc(w.mot)}</span>`).join("")}</div>` : ""}</div>`, "album");
 }
 function confetti(n = 30) {
   const box = document.createElement("div"); box.className = "confetti";
@@ -1659,18 +1671,18 @@ function styleScreen() {
   const voices = frVoices();
   const styleIdx = Math.max(0, VOICE_STYLES.findIndex(v => v[2] === S.pitch));
   const edgeCards = EDGE_VOICES.filter(([id]) => MANIFEST[id]).map(([id, name, av]) => `<button class="voice ${S.voice === id ? "on" : ""}" data-u="${id}"><span class="av">${av}</span><span class="nm">${name} ✨</span><span class="lg">QC</span></button>`).join("");
-  view(`<div class="section"><h1>Mon style</h1>
-    <div class="card"><div class="photo-row"><div class="avatar" id="avatarPrev">${avatarHtml()}</div>
-      <label class="btn ghost small" for="photoCam" style="margin:0">🤳 Selfie</label><input type="file" id="photoCam" accept="image/*" capture="user" hidden>
-      <label class="btn ghost small" for="photoFile" style="margin:0">🖼️ Photo</label><input type="file" id="photoFile" accept="image/*" hidden>
-      ${S.avatar ? `<button class="btn ghost small" id="photoDel" style="margin:0">✖</button>` : ""}</div></div>
-    <div class="card">
+  view(`<div class="section stylepg">${ribbon("Mon style", "brush")}
+    <div class="card"><h2 class="tag">${ic("character")} Ma photo</h2><div class="photo-row"><div class="avatar" id="avatarPrev">${avatarHtml()}</div>
+      <label class="btn ghost small" for="photoCam" style="margin:0">${ic("person")} Selfie</label><input type="file" id="photoCam" accept="image/*" capture="user" hidden>
+      <label class="btn ghost small" for="photoFile" style="margin:0">${ic("photo")} Photo</label><input type="file" id="photoFile" accept="image/*" hidden>
+      ${S.avatar ? `<button class="btn ghost small" id="photoDel" style="margin:0" aria-label="Enlever la photo">${ic("cross")}</button>` : ""}</div></div>
+    <div class="card"><h2 class="tag">${ic("heart")} Couleurs</h2>
       <div class="swatches duos"><button class="swatch duo ${!S.custom ? "on" : ""}" data-duo="theme" style="background:linear-gradient(135deg, var(--accent), var(--accent2))">🎨</button>${DUOS.map(([id, e, c1, c2]) => `<button class="swatch duo ${S.custom && S.custom.id === id ? "on" : ""}" data-duo="${id}" style="background:linear-gradient(135deg, ${c1}, ${c2})">${e}</button>`).join("")}</div></div>
-    <div class="card"><div class="swatches">${THEMES.map(([t, e]) => `<button class="swatch ${S.theme === t ? "on" : ""}" data-t="${t}" data-theme="${t}">${e}</button>`).join("")}</div></div>
-    <div class="card">
+    <div class="card"><h2 class="tag">${ic("brush")} Thème</h2><div class="swatches">${THEMES.map(([t, e]) => `<button class="swatch ${S.theme === t ? "on" : ""}" data-t="${t}" data-theme="${t}">${e}</button>`).join("")}</div></div>
+    <div class="card"><h2 class="tag">${ic("mic")} Voix</h2>
       <div class="voices">${edgeCards}${voices.length ? voices.map((v, i) => `<button class="voice ${S.voice === "system:" + v.voiceURI ? "on" : ""}" data-u="system:${esc(v.voiceURI)}"><span class="av">${AVATARS[i % AVATARS.length]}</span><span class="nm">${esc(v.name.replace(/\s*\(.*$/, "").trim())}${/enhanced|premium|amélior|neural|natural|google/i.test(v.name) ? " ✨" : ""}</span><span class="lg">${esc(v.lang.slice(-2).toUpperCase())}</span></button>`).join("") : ""}</div>
       <div class="row" style="justify-content:center">${VOICE_STYLES.map((v, i) => `<button class="pill big ${i === styleIdx ? "on" : ""}" data-p="${v[2]}">${v[1]}</button>`).join("")}</div>
-      <div class="row" style="justify-content:center"><button class="pill big ${S.sfx === false ? "" : "on"}" id="sfxOn">🔔 Sons</button><button class="pill big ${S.sfx === false ? "on" : ""}" id="sfxOff">🔕</button></div>
+      <div class="row" style="justify-content:center"><button class="pill big ${S.sfx === false ? "" : "on"}" id="sfxOn">${ic("audio")} Sons</button><button class="pill big ${S.sfx === false ? "on" : ""}" id="sfxOff" aria-label="Sons fermés"><span class="slashed">${ic("audio")}</span></button></div>
     </div></div>`, "style");
   const onPhoto = async e => { const f = e.target.files[0]; if (f && await setAvatarFromFile(f)) { say(["Belle photo!"]); styleScreen(); } };
   $("#photoFile").onchange = onPhoto; $("#photoCam").onchange = onPhoto;
@@ -1696,7 +1708,7 @@ if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged
 /* ---------- parent ---------- */
 function pinScreen() {
   let entered = "";
-  view(`<div class="section"><h1>Espace parent</h1><p class="hint">Entre le NIP</p>
+  view(`<div class="section grown"><div class="lockbadge">${ic("lock")}</div><h1>Espace parent</h1><p class="hint">Entre le NIP</p>
     <div class="pin">${[0, 1, 2, 3].map(() => "<span></span>").join("")}</div>
     <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => `<button data-k="${k}" ${k === "" ? "disabled" : ""}>${k}</button>`).join("")}</div></div>`, "parent");
   $(".pad").onclick = e => {
@@ -1942,6 +1954,13 @@ async function boot() {
   const sky = document.createElement("div"); sky.className = "sky";
   sky.innerHTML = Array.from({ length: 26 }, (_, k) => `<i class="${k % 5 === 0 ? "b" : k % 4 === 0 ? "c" : ""}" style="left:${rand(0, 100)}%;top:${rand(0, 100)}%;animation-delay:${(Math.random() * 3).toFixed(2)}s;animation-duration:${(2.5 + Math.random() * 3).toFixed(2)}s"></i>`).join("");
   document.body.prepend(sky);
+  const world = document.createElement("div"); world.className = "world"; world.setAttribute("aria-hidden", "true");
+  world.innerHTML = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><g class="wstars">${Array.from({ length: 22 }, () => `<circle cx="${rand(0, 1200)}" cy="${rand(20, 420)}" r="${rand(2, 5)}"/>`).join("")}</g>
+    <g class="wcloud"><path d="M120 210a50 50 0 0 1 90-30 60 60 0 0 1 110 20 40 40 0 0 1 0 80H140a40 40 0 0 1-20-70z"/><path d="M860 140a44 44 0 0 1 80-26 54 54 0 0 1 98 18 36 36 0 0 1 0 72H876a36 36 0 0 1-16-64z"/></g>
+    <path class="w1" d="M0 560C140 470 260 470 400 530S660 600 800 520 1060 450 1200 520V800H0z"/>
+    <path class="w2" d="M0 640C180 580 300 600 460 650S760 700 920 630 1110 600 1200 630V800H0z"/>
+    <path class="w3" d="M0 720C200 690 420 700 600 730S980 760 1200 715V800H0z"/></svg>`;
+  document.body.prepend(world);
   view(`<div class="splash"><div class="splashzomb">${zombinette("happy")}</div><h1>Zombidette</h1></div>`);
   const shown = Date.now();
   const res = await Promise.all([1, 2, 3].map(l => fetch(`data/mots-${l}.json`).then(r => r.json()).catch(() => [])));
