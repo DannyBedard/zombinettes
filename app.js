@@ -1500,7 +1500,7 @@ let cabinRoom = "zomb";
 function hasReward() { return !!(S.cabin.pending && rewardPool().length); }
 function cabinScreen(chosen) {
   if (!chosen && hasReward()) cabinRoom = "chambre";
-  const tabs = `<div class="row" style="justify-content:center">${[["zomb", "👗 Zombidette"], ["chambre", "🛏️ La chambre"]].map(([id, lb]) => `<button class="pill ${cabinRoom === id ? "on" : ""}" data-room="${id}">${lb}</button>`).join("")}</div>`;
+  const tabs = `<div class="row" style="justify-content:center">${[["zomb", "Zombidette"], ["chambre", "La chambre"]].map(([id, lb]) => `<button class="pill ${cabinRoom === id ? "on" : ""}" data-room="${id}">${lb}</button>`).join("")}</div>`;
   if (cabinRoom === "zomb") return zombEditor(tabs);
   const d = Object.assign({}, DECOR_DEF, S.cabin.decor || {});
   const decoRow = part => { const opts = DECOR[part].filter(([did]) => decorOwned(part, did)); return opts.length > 1 ? `<div class="zopts">${opts.map(([did]) => `<button class="zopt deco ${d[part] === did ? "on" : ""}" data-part="${part}" data-d="${did}">${itemThumb(`${part}:${did}`)}</button>`).join("")}</div>` : ""; };
@@ -1508,10 +1508,10 @@ function cabinScreen(chosen) {
   const stored = (S.cabin.hidden || []).filter(id => S.cabin.items.includes(id));
   view(`<div class="section"><h1>Zombidette</h1>${tabs}
     ${hasReward() ? `<div class="cabinpick" id="cabinPickTab"></div>` : ""}
-    <div class="cabinwrap roomwrap" id="room">${cabinSvg(true)}<div class="bin" id="bin">🧺</div></div>
-    <p class="tagline">${S.cabin.items.length ? "✋ Glisse un objet pour le déplacer, ou dans le panier 🧺 pour le ranger." : "La chambre est vide… Finis une partie pour choisir un objet!"}</p>
-    ${stored.length ? `<div class="zpart"><div class="zlab">🧺 Objets rangés <small>(touche pour le remettre)</small></div><div class="zopts">${stored.map(id => `<button class="zopt stored" data-back="${id}">${itemThumb(id)}</button>`).join("")}</div></div>` : ""}
-    ${decos ? `<div class="zpart"><div class="zlab">🎨 Décor</div>${decos}</div>` : ""}</div>`, "cabin");
+    <div class="cabinwrap roomwrap" id="room">${cabinSvg(true)}<div class="bin" id="bin"><i class="ki" style="--ki:url(img/kenney/ic/basket.png)"></i></div></div>
+    <p class="tagline">${S.cabin.items.length ? "Glisse un objet pour le déplacer, ou dans le panier pour le ranger." : "La chambre est vide… Finis une partie pour choisir un objet!"}</p>
+    ${stored.length ? `<div class="zpart"><div class="zlab">Objets rangés <small>(touche pour le remettre)</small></div><div class="zopts">${stored.map(id => `<button class="zopt stored" data-back="${id}">${itemThumb(id)}</button>`).join("")}</div></div>` : ""}
+    ${decos ? `<div class="zpart"><div class="zlab">Décor</div>${decos}</div>` : ""}</div>`, "cabin");
   app.querySelectorAll("[data-room]").forEach(b => b.onclick = () => { cabinRoom = b.dataset.room; cabinScreen(true); });
   app.querySelectorAll("[data-part]").forEach(b => b.onclick = () => { S.cabin.decor = Object.assign({}, d, { [b.dataset.part]: b.dataset.d }); save(); cabinScreen(true); });
   enableDrag($("#room svg"));
@@ -1558,7 +1558,7 @@ function zombEditor(tabs) {
   const rows = [["🧑", "Peau", sw("skin", ZOPT.skin)], ["💇‍♀️", "Cheveux", sw("style", ZOPT.style) + sw("hair", ZOPT.hair)], ["👗", "Vêtements", sw("outfit", ZOPT.outfit) + sw("dress", ZOPT.dress) + sw("dress2", ZOPT.dress2) + sw("motif", ZOPT.motif)], ["👟", "Souliers", sw("shoes", ZOPT.shoes)], ["🧤", "Mains", sw("hands", ZOPT.hands)], ["🎈", "Ballon", sw("acc", ZOPT.acc)]];
   view(`<div class="section"><h1>Zombidette</h1>${tabs}
     <div class="zedit"><div class="zprev" id="zprev">${zombinette("idle")}</div>
-      <div class="zparts">${rows.map(([ic, lb, html]) => `<div class="zpart"><div class="zlab">${ic} ${lb}</div>${html}</div>`).join("")}</div></div></div>`, "cabin");
+      <div class="zparts">${rows.map(([ic, lb, html]) => `<div class="zpart"><div class="zlab">${lb}</div>${html}</div>`).join("")}</div></div></div>`, "cabin");
   app.querySelectorAll("[data-room]").forEach(b => b.onclick = () => { cabinRoom = b.dataset.room; cabinScreen(true); });
   app.querySelectorAll(".zopt").forEach(b => b.onclick = () => {
     S.zomb = Object.assign({}, ZDEF, S.zomb || {}, { [b.dataset.k]: b.dataset.v }, b.dataset.k === "hands" ? { handsSet: true } : {}); save();

@@ -537,3 +537,9 @@ html[data-bg="color"] .tile, html[data-bg="color"] .pad button { background: var
 .ktxt { font-weight: 900; font-size: .62em; letter-spacing: .02em; line-height: 1; filter: drop-shadow(0 3px 0 rgba(0,0,0,.22)); }
 html .numpad button[data-k="✓"] { background: var(--ok); color: #fff; box-shadow: 0 4px 0 var(--k-ok-dk); }
 html .numpad button[data-k="⌫"] { background: #fff; box-shadow: 0 4px 0 var(--k-white-dk); }
+.cabinwrap { border: 6px solid #fff; border-radius: 16px; box-shadow: 0 6px 0 var(--k-white-dk); }
+.bin { background: #fff; color: var(--k-ink); box-shadow: 0 4px 0 var(--k-white-dk); font-size: 1.6rem; }
+.bin.hot { background: var(--bad); color: #fff; box-shadow: 0 4px 0 var(--k-bad-dk); }
+.zlab { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--k-muted); }
+.zopt.deco { box-shadow: 0 3px 0 rgba(0,0,0,.25); border: 3px solid #fff; }
+.zopt.deco.on { border-color: var(--accent); box-shadow: 0 3px 0 var(--k-acc-dk); }
