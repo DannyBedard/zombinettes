@@ -438,6 +438,8 @@ button.daily { display: block; width: calc(100% - 32px); text-align: left; color
 /* habillage Kenney UI Pack : aplats, panneaux blancs, boutons avec épaisseur */
 @font-face { font-family: "Lisible"; src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Lisible"; src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Lisible"; src: url("fonts/andika-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0030-0039; }
+@font-face { font-family: "Lisible"; src: url("fonts/andika-latin-700-normal.woff2") format("woff2"); font-weight: 600 900; font-display: swap; unicode-range: U+0030-0039; }
 :root { --k-ink: #2b2d42; --k-muted: #6b6f80; --k-grey: #e9ebf1; --k-grey-dk: #c4c8d4; --k-line: #d5d8e1; --k-white-dk: #b9bdc9;
   --k-acc-dk: color-mix(in srgb, var(--accent) 70%, #000); --k-ok-dk: #1d7a2e; --k-bad-dk: #b8322b; }
 html[data-bg="color"], html { --bg: color-mix(in srgb, var(--accent) 82%, #1a1030); --surface: #fff; --surface2: var(--k-grey); --line: var(--k-line); --ink: #fff; --muted: rgba(255,255,255,.85); color-scheme: light; }
