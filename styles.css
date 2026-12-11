@@ -520,3 +520,5 @@ html[data-bg="color"] .tabbar { background: #fff; }
 html[data-bg="color"] .tile, html[data-bg="color"] .pad button { background: var(--k-grey); }
 .zopt { border-color: rgba(0,0,0,.18); }
 .zopt.on { border-color: var(--k-ink); }
+.kanimal { width: min(70%, 140px); height: auto; display: block; }
+.bigemo .kanimal, .target .kanimal { width: 130px; margin: 0 auto; }

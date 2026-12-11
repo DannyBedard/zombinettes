@@ -1428,12 +1428,14 @@ const CABIN_ITEMS = [
   ["lampe", "la lampe", `<g transform="translate(-14 0)"><path d="M30 290 h16 M38 290 v-40" stroke="${OUT}" stroke-width="3"/><path d="M26 252 l6 -20 h12 l6 20z" fill="#fde68a" stroke="${OUT}" stroke-width="2.5"/></g>`]
 ];
 const CABIN_VISITORS = [
+  ["zombi", "Zak le zombie", `<image href="img/kenney/zombie.png" x="96" y="222" width="48" height="64"/>`],
+  ["robot", "Robo", `<image href="img/kenney/robot.png" x="14" y="222" width="48" height="64"/>`],
   ["chat", "un chat noir", `<path d="M166 286 q-4 -22 14 -26 l-2 -8 6 5 6 -5 -1 8 q16 6 10 26z" fill="#1f2937" stroke="#64748b" stroke-width="2"/><circle cx="180" cy="266" r="1.6" fill="#fde047"/><circle cx="188" cy="266" r="1.6" fill="#fde047"/><path d="M196 284 q14 0 10 -14" stroke="#1f2937" stroke-width="4" fill="none" stroke-linecap="round"/>`],
   ["floky", "Floky", `<path d="M300 286 q-4 -22 14 -26 l-2 -8 6 5 6 -5 -1 8 q16 6 10 26z" fill="#1f2937" stroke="#64748b" stroke-width="2"/><ellipse cx="318" cy="280" rx="6" ry="6.5" fill="#f8fafc"/><ellipse cx="318" cy="270.5" rx="4.5" ry="3" fill="#f8fafc"/><circle cx="318" cy="269" r="1.2" fill="#f472b6"/><circle cx="314" cy="265.5" r="1.7" fill="#4ade80"/><circle cx="322" cy="265.5" r="1.7" fill="#4ade80"/><ellipse cx="309" cy="286" rx="4" ry="2.2" fill="#f8fafc" stroke="#64748b" stroke-width="1"/><ellipse cx="327" cy="286" rx="4" ry="2.2" fill="#f8fafc" stroke="#64748b" stroke-width="1"/><path d="M332 284 q14 0 10 -14" stroke="#1f2937" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="342" cy="270" r="2.3" fill="#f8fafc"/>`],
   ["fantome", "un petit fantôme", `<path d="M84 150 q0 -28 22 -28 q22 0 22 28 v22 l-6 -6 -5 6 -6 -6 -5 6 -6 -6 -5 6 -5 -6 -6 6z" fill="#f8fafc" stroke="${OUT}" stroke-width="2.5" opacity=".9"/><circle cx="99" cy="146" r="3" fill="${OUT}"/><circle cx="113" cy="146" r="3" fill="${OUT}"/>`],
   ["hibou", "un hibou", `<ellipse cx="280" cy="92" rx="14" ry="17" fill="#a16207" stroke="${OUT}" stroke-width="2.5"/><circle cx="274" cy="88" r="5" fill="#fff" stroke="${OUT}" stroke-width="1.5"/><circle cx="286" cy="88" r="5" fill="#fff" stroke="${OUT}" stroke-width="1.5"/><circle cx="274" cy="88" r="2" fill="${OUT}"/><circle cx="286" cy="88" r="2" fill="${OUT}"/><path d="M278 95 l2 4 2 -4z" fill="#f59e0b"/>`]
 ];
-const VISITOR_LINES = { floky: "Miaou! C'est moi, Floky! Je viens te visiter!", chat: "Miaou! Je suis un chat noir. Je viens te visiter!", fantome: "Bouh! Je suis un petit fantôme. Je viens te visiter!", hibou: "Hou hou! Je suis un hibou. Je viens te visiter!" };
+const VISITOR_LINES = { zombi: "Grrr! Je suis Zak, un ami zombie. Je viens te visiter!", robot: "Bip bip! Je suis Robo, un petit robot. Je viens te visiter!", floky: "Miaou! C'est moi, Floky! Je viens te visiter!", chat: "Miaou! Je suis un chat noir. Je viens te visiter!", fantome: "Bouh! Je suis un petit fantôme. Je viens te visiter!", hibou: "Hou hou! Je suis un hibou. Je viens te visiter!" };
 const EXTRA_ITEMS = [
   ["etoilesmur", "les étoiles au mur", [[40, 30], [120, 24], [300, 36], [350, 70], [70, 96], [250, 22]].map(([x, y]) => `<path d="M${x} ${y - 7} l2 5 6 1 -4 4 1 6 -5 -3 -5 3 1 -6 -4 -4 6 -1z" fill="#fef08a" opacity=".9"/>`).join("")],
   ["banniere", "la bannière Zombidette", `<path d="M90 44 q110 22 220 0 v26 q-110 22 -220 0z" fill="#ec4899" stroke="${OUT}" stroke-width="2.5"/><text x="200" y="66" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="17" fill="#fff" stroke="${OUT}" stroke-width=".8">ZOMBIDETTE</text>`],
@@ -1961,3 +1963,12 @@ async function boot() {
 }
 boot();
 })();
+
+const KANIMAUX = { "🐻": "bear", "🐣": "chick", "🐤": "chick", "🐥": "chick", "🐔": "chicken", "🐓": "chicken", "🐄": "cow", "🐮": "cow", "🐊": "crocodile", "🐶": "dog", "🐕": "dog", "🦆": "duck", "🐘": "elephant", "🐸": "frog", "🦒": "giraffe", "🐐": "goat", "🦍": "gorilla", "🦛": "hippo", "🐴": "horse", "🐎": "horse", "🐵": "monkey", "🐒": "monkey", "🫎": "moose", "🦉": "owl", "🐼": "panda", "🦜": "parrot", "🐧": "penguin", "🐷": "pig", "🐖": "pig", "🐰": "rabbit", "🐇": "rabbit", "🦏": "rhino", "🦥": "sloth", "🐍": "snake", "🐋": "whale", "🐳": "whale", "🦓": "zebra" };
+function kEmoNode(el) { for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) return KANIMAUX[n.nodeValue.trim()] ? n : null; return null; }
+function kImg(n) { const i = document.createElement("img"); i.className = "kanimal"; i.alt = ""; i.src = `img/kenney/animaux/${KANIMAUX[n.nodeValue.trim()]}.png`; n.replaceWith(i); }
+function kenneyize(root) {
+  root.querySelectorAll(".choices").forEach(c => { const ch = [...c.querySelectorAll(":scope > .choice")]; if (!ch.length) return; const ns = ch.map(kEmoNode); if (ns.every(Boolean)) ns.forEach(kImg); });
+  root.querySelectorAll(".bigemo, .target").forEach(el => { const n = kEmoNode(el); if (n && el.textContent.trim() === n.nodeValue.trim()) kImg(n); });
+}
+new MutationObserver(() => kenneyize(document.getElementById("app"))).observe(document.getElementById("app"), { childList: true, subtree: true });
