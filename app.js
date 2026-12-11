@@ -1972,3 +1972,20 @@ function kenneyize(root) {
   root.querySelectorAll(".bigemo, .target").forEach(el => { const n = kEmoNode(el); if (n && el.textContent.trim() === n.nodeValue.trim()) kImg(n); });
 }
 new MutationObserver(() => kenneyize(document.getElementById("app"))).observe(document.getElementById("app"), { childList: true, subtree: true });
+const KNAV = { "🧟‍♀️": "character", "🕵️‍♀️": "zoom", "🏠": "home", "🌟": "star", "🎨": "brush", "👤": "gear", "←": "back", "👥": "abonnes", "🔊": "audio", "🗣️": "person", "🔇": "audiooff",
+  "🎤": "mic", "📖": "bookopen", "🥁": "hand", "👂": "audio", "🧩": "puzzle", "🔤": "notepad", "✏️": "pencil", "🔢": "txt:123", "🧱": "tens", "➕": "plus", "🐊": "larger", "🐭": "order", "🎀": "cards",
+  "🪙": "coin", "🕒": "clock", "🔺": "shape", "🧊": "cube", "✍️": "pencil", "🔔": "pitch", "🎻": "headphones", "🖊️": "brush", "🎹": "key", "🎼": "music", "🌱": "plant", "🦊": "house", "🌦️": "cloud",
+  "🍂": "tree", "☎️": "phone", "😊": "heart", "📚": "book", "🧮": "plus", "🎵": "music", "🌍": "flag", "🎲": "dice", "⭐": "star", "✓": "check", "⌫": "back" };
+const KNAV_KEYS = Object.keys(KNAV).sort((a, b) => b.length - a.length);
+const KNAV_SEL = ".tabbar button, .who small, .door > span, .thumb, .section > h1, .topbar, .speakrow, .pad button, .cathead, .daily .dh, .mix span, .prog > span, .achv-head";
+function kNav(root) {
+  root.querySelectorAll(KNAV_SEL).forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; while (w.nextNode()) list.push(w.currentNode);
+    for (const n of list) { const v = n.nodeValue, t = v.trimStart(), k = KNAV_KEYS.find(x => t.startsWith(x)); if (!k) continue;
+      const i = document.createElement(KNAV[k].startsWith("txt:") ? "b" : "i"); i.setAttribute("aria-hidden", "true");
+      if (KNAV[k].startsWith("txt:")) { i.className = "ktxt"; i.textContent = KNAV[k].slice(4); } else { i.className = "ki"; i.style.setProperty("--ki", `url("img/kenney/ic/${KNAV[k]}.png")`); }
+      const rest = t.slice(k.length); n.nodeValue = rest; n.parentNode.insertBefore(i, n); }
+  });
+}
+new MutationObserver(() => kNav(document.getElementById("app"))).observe(document.getElementById("app"), { childList: true, subtree: true, characterData: true });
+kNav(document.getElementById("app"));

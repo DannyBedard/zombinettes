@@ -522,3 +522,18 @@ html[data-bg="color"] .tile, html[data-bg="color"] .pad button { background: var
 .zopt.on { border-color: var(--k-ink); }
 .kanimal { width: min(70%, 140px); height: auto; display: block; }
 .bigemo .kanimal, .target .kanimal { width: 130px; margin: 0 auto; }
+.ki { display: inline-block; width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--ki) center / contain no-repeat; mask: var(--ki) center / contain no-repeat; vertical-align: -.14em; flex: none; }
+.thumb, .door, .mix { color: #fff; }
+.thumb .ki, .door > span .ki { filter: drop-shadow(0 3px 0 rgba(0,0,0,.22)); }
+.tabbar button .ki { font-size: 1.5rem; margin-bottom: 2px; }
+.topbar .back .ki { font-size: 1.2rem; }
+.section > h1 .ki, .cathead .ki { color: inherit; margin-right: 4px; }
+.speak .ki { font-size: 2.6rem; color: var(--on-accent); }
+.mute .ki { font-size: 1.3rem; color: var(--k-ink); }
+.pad button .ki { font-size: 1.4rem; }
+.numpad button[data-k="✓"] .ki { color: #fff; }
+.stars .ki { margin-right: 4px; }
+.who small .ki { margin: 0 2px; }
+.ktxt { font-weight: 900; font-size: .62em; letter-spacing: .02em; line-height: 1; filter: drop-shadow(0 3px 0 rgba(0,0,0,.22)); }
+html .numpad button[data-k="✓"] { background: var(--ok); color: #fff; box-shadow: 0 4px 0 var(--k-ok-dk); }
+html .numpad button[data-k="⌫"] { background: #fff; box-shadow: 0 4px 0 var(--k-white-dk); }
