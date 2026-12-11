@@ -1996,7 +1996,7 @@ const KNAV = { "🧟‍♀️": "character", "🕵️‍♀️": "zoom", "🏠":
   "🪙": "coin", "🕒": "clock", "🔺": "shape", "🧊": "cube", "✍️": "pencil", "🔔": "pitch", "🎻": "headphones", "🖊️": "brush", "🎹": "key", "🎼": "music", "🌱": "plant", "🦊": "house", "🌦️": "cloud",
   "🍂": "tree", "☎️": "phone", "😊": "heart", "📚": "book", "🧮": "plus", "🎵": "music", "🌍": "flag", "🎲": "dice", "⭐": "star", "✓": "check", "⌫": "back" };
 const KNAV_KEYS = Object.keys(KNAV).sort((a, b) => b.length - a.length);
-const KNAV_SEL = ".tabbar button, .who small, .door > span, .thumb, .section > h1, .topbar, .speakrow, .pad button, .cathead, .daily .dh, .mix span, .prog > span, .achv-head";
+const KNAV_SEL = ".tabbar button, .who small, .door > span, .section > h1, .topbar, .speakrow, .pad button, .cathead, .daily .dh, .mix span, .prog > span, .achv-head";
 function kNav(root) {
   root.querySelectorAll(KNAV_SEL).forEach(el => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; while (w.nextNode()) list.push(w.currentNode);

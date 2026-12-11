@@ -785,3 +785,5 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
 
 .tapme { border: 3px solid var(--o); box-shadow: 0 5px 0 var(--o); }
 @media (prefers-reduced-motion: reduce) { .hello .spot, .door .host, .cathead .host, .daily .dstar, .result .rays, #app.immersive .progress i.cur { animation: none; } }
+.tilecard .thumb { isolation: isolate; text-shadow: 0 4px 0 rgba(0,0,0,.22); }
+.tilecard .thumb::before { z-index: -1; }
