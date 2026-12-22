@@ -1600,10 +1600,9 @@ function view(html, tab) {
 const ic = n => `<i class="ki" style="--ki:url(img/kenney/ic/${n}.png)"></i>`;
 const kstar = on => `<img class="kstar ${on ? "" : "off"}" src="img/kenney/ui/${on ? "star" : "star-off"}.svg" alt="">`;
 const ribbon = (t, n) => `<h1 class="ribbon"><span class="rb">${n ? `<span class="rib-ic">${ic(n)}</span>` : ""}<span>${t}</span></span></h1>`;
-const CAT_HOST = { fr: ["owl", "book"], math: ["monkey", "plus"], mus: ["parrot", "music"], dec: ["frog", "flag"] };
 function tabbar(active) {
-  const tabs = [["home", "home", "Accueil"], ["cabin", "character", "Zombidette"], ["album", "star", "Collants"], ["style", "brush", "Style"], ["parent", "gear", "Parent"]];
-  return `<nav class="tabbar">${tabs.map(([id, n, lb]) => `<button data-tab="${id}" class="${active === id ? "on" : ""}"><span class="tb-ic">${ic(n)}</span>${id === "cabin" && hasReward() ? `<span class="badge">${S.cabin.pending}</span>` : ""}<small>${lb}</small></button>`).join("")}</nav>`;
+  const tabs = [["home", "🏠", "Accueil"], ["cabin", "🧟‍♀️", "Zombidette"], ["album", "🌟", "Collants"], ["style", "🎨", "Style"], ["parent", "👤", "Parent"]];
+  return `<nav class="tabbar">${tabs.map(([id, n, lb]) => `<button data-tab="${id}" class="${active === id ? "on" : ""}"><span class="tb-ic">${n}</span>${id === "cabin" && hasReward() ? `<span class="badge">${S.cabin.pending}</span>` : ""}<small>${lb}</small></button>`).join("")}</nav>`;
 }
 function topbar(back = true) {
   return `<div class="topbar">${back ? `<button class="back" id="back" aria-label="Retour">${ic("back")}</button>` : "<span></span>"}<span class="stars" id="starsN" title="abonnés">👥 ${S.stars}</span></div>`;
@@ -1624,7 +1623,7 @@ function home() {
     <div class="homeside">
       <div class="hud">${S.avatar ? `<div class="avatar">${avatarHtml()}</div>` : ""}<span class="cnt">${ic("abonnes")}<b>${S.stars}</b></span><span class="cnt gold">${ic("star")}<b>${unlocked}</b></span></div>
       <button class="daily ${d.done ? "complete" : ""}" data-g="daily"><span class="dstar">${kstar(true)}</span><span class="dbody"><b>${d.done ? "Défi réussi!" : "Défi du jour"}</b>${weekHtml()}</span><span class="go">${ic(d.done ? "repeat" : "play")}</span></button>
-      <div class="doors">${CATS.map(([id, t, , c1, c2]) => `<button class="door" data-cat="${id}" style="--c1:${c1};--c2:${c2}"><img class="host" src="img/kenney/animaux/${CAT_HOST[id][0]}.png" alt=""><span class="dic">${ic(CAT_HOST[id][1])}</span><b>${t}</b></button>`).join("")}</div>
+      <div class="doors">${CATS.map(([id, t, emo, c1, c2]) => `<button class="door" data-cat="${id}" style="--c1:${c1};--c2:${c2}"><span class="demo">${emo}</span><b>${t}</b></button>`).join("")}</div>
     </div></div>`, "home");
   app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => startSession(b.dataset.g));
   app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => catScreen(b.dataset.cat));
@@ -1637,8 +1636,8 @@ function home() {
 }
 function catScreen(id) {
   stopAudio();
-  const [, t, , c1, c2, games, opt] = CATS.find(c => c[0] === id);
-  view(`${topbar()}<div class="section cathead" style="--c1:${c1};--c2:${c2}"><img class="host" src="img/kenney/animaux/${CAT_HOST[id][0]}.png" alt="">${ribbon(t)}</div>
+  const [, t, emo, c1, c2, games, opt] = CATS.find(c => c[0] === id);
+  view(`${topbar()}<div class="section cathead" style="--c1:${c1};--c2:${c2}"><span class="demo">${emo}</span>${ribbon(t)}</div>
     <div class="grid">${opt && opt.noMix ? "" : `<button class="tilecard mixtile" data-g="mix:${id}"><div class="thumb" style="--c1:${c1};--c2:${c2}">🎲</div><div class="t">Mélange</div></button>`}${games.map(g => tileCard(ACTIVITIES.find(a => a[0] === g))).join("")}</div>`, "home");
   $("#back").onclick = home;
   app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => startSession(b.dataset.g));
@@ -1955,11 +1954,7 @@ async function boot() {
   sky.innerHTML = Array.from({ length: 26 }, (_, k) => `<i class="${k % 5 === 0 ? "b" : k % 4 === 0 ? "c" : ""}" style="left:${rand(0, 100)}%;top:${rand(0, 100)}%;animation-delay:${(Math.random() * 3).toFixed(2)}s;animation-duration:${(2.5 + Math.random() * 3).toFixed(2)}s"></i>`).join("");
   document.body.prepend(sky);
   const world = document.createElement("div"); world.className = "world"; world.setAttribute("aria-hidden", "true");
-  world.innerHTML = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><g class="wstars">${Array.from({ length: 22 }, () => `<circle cx="${rand(0, 1200)}" cy="${rand(20, 420)}" r="${rand(2, 5)}"/>`).join("")}</g>
-    <g class="wcloud"><path d="M120 210a50 50 0 0 1 90-30 60 60 0 0 1 110 20 40 40 0 0 1 0 80H140a40 40 0 0 1-20-70z"/><path d="M860 140a44 44 0 0 1 80-26 54 54 0 0 1 98 18 36 36 0 0 1 0 72H876a36 36 0 0 1-16-64z"/></g>
-    <path class="w1" d="M0 560C140 470 260 470 400 530S660 600 800 520 1060 450 1200 520V800H0z"/>
-    <path class="w2" d="M0 640C180 580 300 600 460 650S760 700 920 630 1110 600 1200 630V800H0z"/>
-    <path class="w3" d="M0 720C200 690 420 700 600 730S980 760 1200 715V800H0z"/></svg>`;
+  world.innerHTML = `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice"><g class="wstars">${Array.from({ length: 22 }, () => `<circle cx="${rand(0, 1200)}" cy="${rand(20, 420)}" r="${rand(2, 5)}"/>`).join("")}</g></svg><div class="wscene"></div>`;
   document.body.prepend(world);
   view(`<div class="splash"><div class="splashzomb">${zombinette("happy")}</div><h1>Zombidette</h1></div>`);
   const shown = Date.now();
@@ -1996,7 +1991,7 @@ const KNAV = { "🧟‍♀️": "character", "🕵️‍♀️": "zoom", "🏠":
   "🪙": "coin", "🕒": "clock", "🔺": "shape", "🧊": "cube", "✍️": "pencil", "🔔": "pitch", "🎻": "headphones", "🖊️": "brush", "🎹": "key", "🎼": "music", "🌱": "plant", "🦊": "house", "🌦️": "cloud",
   "🍂": "tree", "☎️": "phone", "😊": "heart", "📚": "book", "🧮": "plus", "🎵": "music", "🌍": "flag", "🎲": "dice", "⭐": "star", "✓": "check", "⌫": "back" };
 const KNAV_KEYS = Object.keys(KNAV).sort((a, b) => b.length - a.length);
-const KNAV_SEL = ".tabbar button, .who small, .door > span, .section > h1, .topbar, .speakrow, .pad button, .cathead, .daily .dh, .mix span, .prog > span, .achv-head";
+const KNAV_SEL = ".who small, .section > h1, .topbar, .speakrow, .pad button, .daily .dh, .mix span, .prog > span, .achv-head";
 function kNav(root) {
   root.querySelectorAll(KNAV_SEL).forEach(el => {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; while (w.nextNode()) list.push(w.currentNode);
