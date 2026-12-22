@@ -1566,7 +1566,7 @@ function zombEditor(tabs) {
     S.zomb = Object.assign({}, ZDEF, S.zomb || {}, { [b.dataset.k]: b.dataset.v }, b.dataset.k === "hands" ? { handsSet: true } : {}); save();
     app.querySelectorAll(`.zopt[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle("on", x === b));
     const peau = app.querySelector(`.zopt[data-k="hands"][data-v="${PEAU}"]`); if (peau) peau.style.background = limbOf(Object.assign({}, ZDEF, S.zomb));
-    $("#zprev").innerHTML = zombinette("happy"); clearTimeout(zombEditor.t); zombEditor.t = setTimeout(() => { if ($("#zprev")) $("#zprev").innerHTML = zombinette("idle"); }, 900);
+    $("#zprev").innerHTML = zombinette(b.dataset.k === "acc" ? "idle" : "happy"); clearTimeout(zombEditor.t); zombEditor.t = setTimeout(() => { if ($("#zprev")) $("#zprev").innerHTML = zombinette("idle"); }, 900);
   });
 }
 function offerCabin(box, silent) {
