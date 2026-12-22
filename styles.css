@@ -660,7 +660,7 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
   background: radial-gradient(rgba(255,255,255,.14) 18%, transparent 20%) 0 0 / 26px 26px, var(--c1);
   box-shadow: 0 7px 0 var(--o), inset 0 -9px 0 rgba(0,0,0,.18), inset 0 5px 0 rgba(255,255,255,.25); }
 .door:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--o), inset 0 -9px 0 rgba(0,0,0,.18); }
-.door .demo { font-size: 6rem; line-height: 1; filter: drop-shadow(0 4px 0 rgba(43,29,61,.35)); animation: bob 3.2s ease-in-out infinite; }
+.door .demo { width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; font-size: 4.6rem; line-height: 1; background: var(--paper); border: 3px solid var(--o); border-radius: 50%; animation: bob 3.2s ease-in-out infinite; }
 .door:nth-child(2) .demo { animation-delay: -.8s; } .door:nth-child(3) .demo { animation-delay: -1.6s; } .door:nth-child(4) .demo { animation-delay: -2.4s; }
 .door b { background: #fff; color: var(--o); border: 3px solid var(--o); border-radius: 999px; padding: 4px 18px; font-size: 1.3rem; box-shadow: 0 3px 0 var(--o); }
 @media (orientation: landscape) and (min-width: 900px) {
@@ -680,14 +680,13 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
 .tilecard, .tilecard:nth-child(n) { background: none; box-shadow: none; border-radius: 0; overflow: visible; align-items: center; text-align: center; transform: rotate(-1.2deg); }
 .tilecard:nth-child(even) { transform: rotate(1.2deg); }
 .tilecard:active { transform: translateY(4px) scale(.97); }
-.tilecard .thumb { width: 100%; aspect-ratio: 1 / .8; border: 3px solid var(--o); border-radius: 24px; font-size: 3.6rem; color: #fff;
+.tilecard .thumb { width: 100%; aspect-ratio: 1 / .8; padding-bottom: 9.6%; line-height: 1; border: 3px solid var(--o); border-radius: 24px; font-size: 3.6rem; color: #fff;
   background: radial-gradient(rgba(255,255,255,.13) 18%, transparent 20%) 0 0 / 24px 24px, var(--c1);
   box-shadow: 0 6px 0 var(--o), inset 0 -8px 0 rgba(0,0,0,.18), inset 0 4px 0 rgba(255,255,255,.25); }
-.tilecard .thumb::before { content: ""; position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.17); }
+.tilecard .thumb::before { content: ""; position: absolute; top: 5%; height: 78%; aspect-ratio: 1; border-radius: 50%; background: var(--paper); border: 3px solid var(--o); }
 .tilecard .thumb > * { position: relative; }
 .tilecard .t { position: relative; margin-top: -20px; padding: 5px 12px; max-width: 94%; background: #fff; color: var(--o); border: 3px solid var(--o); border-radius: 12px; box-shadow: 0 3px 0 var(--o); font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
 .mixtile .thumb { background: radial-gradient(rgba(255,255,255,.35) 18%, transparent 20%) 0 0 / 24px 24px, var(--gold); color: var(--o); }
-.mixtile .thumb::before { background: rgba(255,255,255,.4); }
 .thumb .live { left: -10px; top: 10px; background: var(--bad); border: 3px solid var(--o); border-radius: 8px; font-size: .78rem; font-weight: 800; padding: 3px 8px; transform: rotate(-10deg); box-shadow: 0 3px 0 var(--o); color: #fff; }
 
 .result { position: relative; padding-top: 6px; }
