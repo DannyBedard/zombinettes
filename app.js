@@ -63,6 +63,9 @@ const NOTES = ["do", "ré", "mi", "fa", "sol", "la", "si"], NOTE_SEMI = [0, 2, 4
 const DURATIONS = { ronde: 4, blanche: 2, noire: 1 }, TEMPS = { 1: "un temps", 2: "deux temps", 4: "quatre temps" };
 const FIGURES = [["ronde", "la ronde", "Touche la ronde."], ["blanche", "la blanche", "Touche la blanche."], ["noire", "la noire", "Touche la noire."], ["croches", "les deux croches", "Touche les deux croches."], ["cle-sol", "la clé de sol", "Touche la clé de sol."], ["cle-fa", "la clé de fa", "Touche la clé de fa."]];
 const DECOY = { a: "oeà", à: "a", e: "éèa", é: "eèê", è: "éeê", ê: "èé", i: "ly", o: "au", u: "on", y: "i", s: "zc", c: "sk", k: "c", g: "jq", j: "g", m: "n", n: "mu", b: "dp", d: "bt", p: "qb", q: "pg", t: "df", f: "vt", v: "f", l: "i", r: "l", h: "n", z: "s", x: "s" };
+const HOMOPHONES = ["ami amie", "an en", "au eau haut", "ce se", "cent sans", "champ chant", "cou coup", "cour cours court", "dans dent", "demi demie", "docteur docteure", "faire fer", "mai mais", "mer mère", "mètre mettre", "moi mois", "ni nid", "nom non", "pain pin", "paire père", "peau pot", "tant temps", "verre vers vert"].map(g => g.split(" "));
+function homophones(w) { const g = HOMOPHONES.find(x => x.includes(norm(w))); return g ? g.filter(x => x !== norm(w)) : []; }
+function canSpell(letters, w) { const left = letters.slice(); return Array.from(w).every(c => { const i = left.indexOf(c); if (i < 0) return false; left.splice(i, 1); return true; }); }
 const THEME_AVATAR = { violet: "🧟‍♀️", zombie: "🧟‍♀️", vampire: "🧛‍♀️", loup: "🐺", licorne: "🦄", ocean: "🐬", chanteuse: "👩‍🎤", sirene: "🧜‍♀️" };
 const STICKERS = ["🧟‍♀️", "🧛‍♀️", "🐺", "👻", "🦇", "🕸️", "🎃", "📣", "🎤", "🎥", "📱", "🔔", "👍", "🎬", "🎮", "💜", "🧸", "🦄", "🌈", "⭐", "🍭", "🎀", "🎸", "🩰", "🎧", "🐱", "🌸", "🍦", "🦋", "🎉", "👑", "🐶", "🍩", "🛼", "🎈", "🌙", "🧟", "🧟‍♂️", "🧛", "🧛‍♂️", "🧙‍♀️", "🧚‍♀️", "🧜‍♀️", "👸", "🦸‍♀️", "🥷", "💀", "☠️", "🕷️", "🐈‍⬛", "🦉", "🐸", "🐼", "🐨", "🦊", "🐰", "🐹", "🐧", "🐙", "🦈", "🐬", "🦖", "🐉", "🐝", "🐞", "🌺", "🌻", "🍀", "🌵", "🍓", "🍒", "🍉", "🍕", "🧁", "🍪", "🍫", "🍿", "🧋", "🥤", "🎂", "🍰", "💍", "👠", "👗", "👛", "🕶️", "💄", "💅", "🪩", "🎹", "🎷", "🎺", "🥁", "🪇", "🎵", "🎶", "🎙️", "📸", "🎨", "🖍️", "🪄", "🔮", "🪅", "🎁", "🚀", "🛸", "❄️", "⚡", "🥇"];
 const PRAISE = ["Bravo!", "Wow!", "Super!", "Génial!", "Trop fort!", "Yé!", "Championne!", "Parfait!", "Incroyable!", "Excellent!", "Bien joué!", "Fantastique!", "Hourra!", "Tu es une vedette!", "Les abonnés adorent!"];
@@ -393,11 +396,12 @@ function prog(key) { return S.progress[key] || (S.progress[key] = { box: 0, last
 function isDue(key, s) { const p = S.progress[key]; if (!p) return true; return s - p.last >= BOX_GAP[p.box]; }
 
 function buildWordSession(mix) {
-  if (!mix) S.sessions += 1;
+  S.sessions += 1;
   const s = S.sessions;
   const n = S.sessionLength, chosen = [], seen = new Set();
   const add = w => { if (!seen.has(w.key) && chosen.length < n) { seen.add(w.key); chosen.push(w); } };
-  weeklyWords().filter(w => isDue(w.key, s)).forEach(add);
+  const seenAt = w => S.progress[w.key] || { box: 0, last: -99 };
+  weeklyWords().filter(w => !mix || isDue(w.key, s)).sort((a, b) => seenAt(a).box - seenAt(b).box || seenAt(a).last - seenAt(b).last).forEach(add);
   const known = POOL.filter(w => S.progress[w.key]);
   const fresh = unlockedWords().filter(w => !S.progress[w.key]);
   known.filter(w => isDue(w.key, s)).sort((a, b) => prog(a.key).box - prog(b.key).box || prog(b.key).ko - prog(a.key).ko).forEach(add);
@@ -840,6 +844,7 @@ function startSession(kind, opt) {
   preload(sessionParts(items));
   nextItem();
 }
+function later(fn, ms) { const me = session, idx = me.i; return setTimeout(() => { if (session === me && me.i === idx) fn(); }, ms); }
 function nextItem() {
   if (session.i >= session.items.length) {
     if (session.retry.length) { session.items = session.items.concat(session.retry); session.retry = []; }
@@ -1046,7 +1051,7 @@ function setupSyllab(it) {
     list.push(t); taps.insertAdjacentHTML("beforeend", "<i></i>");
     drumBtn.classList.remove("hit"); void drumBtn.offsetWidth; drumBtn.classList.add("hit");
     const fb = $("#fb"); if (fb.querySelector(".zthink")) { fb.className = "feedback"; fb.textContent = ""; }
-    clearTimeout(timer); timer = setTimeout(evaluate, 1600);
+    clearTimeout(timer); timer = later(evaluate, 1600);
   };
 }
 function setupRhythm(it) {
@@ -1059,7 +1064,7 @@ function setupRhythm(it) {
     if (!ok && !session.rhythmRetry) {
       session.rhythmRetry = true; session.taps = []; drumBtn.classList.remove("ready");
       thinkFb("", "Presque! Écoute encore.");
-      chatter("music", ["Écoute encore."]); setTimeout(() => { if (session.items[session.i] === it) playMusic(it); }, S.mute.music ? 300 : 1200);
+      chatter("music", ["Écoute encore."]); later(() => playMusic(it), S.mute.music ? 300 : 1200);
       return;
     }
     check(it, ok ? "ok" : "ko");
@@ -1073,7 +1078,7 @@ function setupRhythm(it) {
     const spans = app.querySelectorAll("#rhythm span"), on = expected[session.taps.length - 1];
     if (on) { spans.forEach(x => x.classList.remove("lit")); spans[Math.floor(on[0])].classList.add("lit"); }
     clearTimeout(timer);
-    timer = setTimeout(evaluate, session.taps.length > expected.length ? 300 : session.taps.length === expected.length ? 900 : 2500);
+    timer = later(evaluate, session.taps.length > expected.length ? 300 : session.taps.length === expected.length ? 900 : 2500);
   };
 }
 function dots(it) {
@@ -1090,25 +1095,26 @@ function setupTileBoard(it, pieces, extra, joiner) {
   const slots = $("#slots"), tiles = $("#tiles"), n = pieces.length;
   slots.innerHTML = pieces.map((_, i) => `<div class="slot" data-i="${i}"></div>`).join("");
   tiles.innerHTML = order.map(i => `<button class="tile" data-i="${i}">${esc(all[i])}</button>`).join("");
-  let filled = [];
+  let filled = [], timer = null;
   const redraw = () => {
+    clearTimeout(timer);
     slots.querySelectorAll(".slot").forEach((sl, i) => { const f = filled[i]; sl.textContent = f ? f.text : ""; sl.className = "slot" + (f ? " filled" : ""); });
     tiles.querySelectorAll(".tile").forEach(t => t.classList.toggle("used", filled.some(f => f.tile === t.dataset.i)));
   };
   tiles.onclick = e => {
     const t = e.target.closest(".tile"); if (session.locked || !t || t.classList.contains("used") || filled.length >= n) return;
     filled.push({ tile: t.dataset.i, text: t.textContent }); redraw();
-    if (filled.length === n) setTimeout(() => check(it, filled.map(f => f.text).join(joiner)), 250);
+    if (filled.length === n) timer = later(() => check(it, filled.map(f => f.text).join(joiner)), 250);
   };
   slots.onclick = e => { const sl = e.target.closest(".slot"); if (session.locked || !sl || !filled[sl.dataset.i]) return; filled.splice(sl.dataset.i, 1); redraw(); };
   $("#erase").onclick = () => { if (!session.locked) { filled.pop(); redraw(); } };
 }
 function setupTiles(w) {
-  const letters = Array.from(w.mot), decoys = [];
+  const letters = Array.from(w.mot), decoys = [], same = homophones(w.mot).filter(h => h.length === letters.length);
   const src = shuffle(letters.filter(c => /\p{L}/u.test(c)));
   for (let k = 0; decoys.length < (S.decoys || 0) && k < 20; k++) {
     const c = src[k % src.length] || "e", opts = DECOY[c.toLowerCase()] || "aeiou";
-    const d = pick(Array.from(opts)); if (!decoys.includes(d)) decoys.push(d);
+    const d = pick(Array.from(opts)); if (!decoys.includes(d) && !same.some(h => canSpell(letters.concat(decoys, d), h))) decoys.push(d);
   }
   setupTileBoard(w, letters, decoys, "");
 }
@@ -1223,13 +1229,13 @@ function check(it, answer) {
   if (session.locked) return;
   session.locked = true;
   const target = it.kind === "word" ? it.mot : it.answer;
-  const ok = it.kind === "word" ? norm(answer) === norm(target) : ["number", "calc", "money", "missing", "tens"].includes(it.kind) ? String(parseInt(answer, 10)) === target : String(answer) === target;
+  const ok = it.kind === "word" ? norm(answer) === norm(target) || homophones(target).includes(norm(answer)) : ["number", "calc", "money", "missing", "tens"].includes(it.kind) ? String(parseInt(answer, 10)) === target : String(answer) === target;
   const fb = $("#fb");
   const p = it.kind === "word" ? prog(it.key) : null;
   const sk = statKey(it), ms = it.kind === "word" ? null : (S.mathStats[sk] = S.mathStats[sk] || { ok: 0, ko: 0 });
   if (ok) {
     session.row = session.attempt === 0 ? (session.row || 0) + 1 : 0;
-    if (session.attempt === 0) { session.good++; S.stars += 1; if (p) { p.box = Math.min(3, p.box + 1); p.ok++; } else ms.ok++; }
+    if (session.attempt === 0) { session.good++; S.stars += 1; if (p) { if (!it.requeued) p.box = Math.min(3, p.box + 1); p.ok++; } else ms.ok++; }
     if (p) p.last = session.s;
     save();
     const ptxt = praiseFor(it);
@@ -1240,7 +1246,7 @@ function check(it, answer) {
     $("#slots") && $("#slots").querySelectorAll(".slot").forEach(s => s.classList.add("ok"));
     $("#num") && ($("#num").className = "ok");
     $("#trace") && $("#trace").classList.add("ok");
-    session.i++; setTimeout(nextItem, 1300);
+    session.i++; later(nextItem, 1300);
   } else {
     if (p) { p.box = 0; p.ko++; p.last = session.s; } else if (session.attempt === 0) ms.ko++;
     save();
@@ -1254,7 +1260,7 @@ function check(it, answer) {
     app.querySelectorAll(".choice").forEach(c => { if (c.dataset.v === target) c.classList.add("ok"); });
     fb.insertAdjacentHTML("afterend", `<div class="answer">${shown}</div><div class="actions"><button class="btn small" id="again">🔊 ↻</button><button class="btn ghost small" id="skip">→</button></div>`);
     if (GAMES[it.kind].speakReveal) say(spoken); else chatter(it.kind, spoken);
-    if (it.kind === "music" && it.sub === "rhythm") setTimeout(() => { if (session.items[session.i] === it && $("#again")) playMusic(it); }, S.mute.music ? 300 : 1300);
+    if (it.kind === "music" && it.sub === "rhythm") later(() => { if ($("#again")) playMusic(it); }, S.mute.music ? 300 : 1300);
     $("#again").onclick = () => { renderItem(it); replay(it); };
     $("#skip").onclick = () => { session.i++; nextItem(); };
   }
@@ -1616,7 +1622,7 @@ function tileCard([id, title, ic, c1, c2]) {
 const HELLOS = ["Allô! On joue?", "Coucou! C'est moi!", "Bonjour toi!"];
 let greeted = false;
 function home() {
-  stopAudio();
+  stopAudio(); session = null;
   const d = dailyState(), hello = pick(HELLOS), unlocked = Object.keys(S.stickers).length;
   view(`<div class="home">
     <div class="hello"><div class="spot"></div><div class="hellozomb">${zombinette("idle")}</div><div class="bubble">${hello}</div><div class="floor"><span>Zombidette</span></div></div>
@@ -1934,13 +1940,14 @@ function parent() {
     const msg = $("#offMsg"); const m = MANIFEST[S.voice];
     if (!("caches" in window)) { msg.textContent = "Non disponible dans ce navigateur."; return; }
     if (!m) { msg.textContent = "La voix choisie n'a pas de clips à télécharger."; return; }
-    const urls = [...m].map(sl => `audio/${S.voice}/${sl}.mp3`); const cache = await caches.open("zombinettes-audio"); urls.push(...INSTRUMENTS.flatMap(x => [1, 2].map(k => `audio/instr/${x[0]}-${k}.m4a`))); let done = 0;
+    const urls = [...m].map(sl => `audio/${S.voice}/${sl}.mp3`); const cache = await caches.open("zombinettes-audio"); urls.push(...INSTRUMENTS.flatMap(x => [1, 2].map(k => `audio/instr/${x[0]}-${k}.m4a`))); let done = 0, missing = 0;
     for (let i = 0; i < urls.length; i += 25) {
       const batch = urls.slice(i, i + 25).filter(u => u);
       const existing = await Promise.all(batch.map(u => cache.match(u)));
-      await Promise.all(batch.filter((u, k) => !existing[k]).map(u => cache.add(u).catch(() => {})));
+      await Promise.all(batch.filter((u, k) => !existing[k]).map(u => cache.add(u).catch(() => { missing++; })));
       done += batch.length; msg.textContent = `${done} / ${urls.length} sons…`;
     }
+    if (missing) { msg.textContent = `Il manque ${missing} sons sur ${urls.length}. Vérifie la connexion, puis réessaie.`; return; }
     msg.textContent = `Prêt : ${urls.length} sons de ${S.voice === "sylvie" ? "Sylvie" : S.voice} disponibles hors ligne.`;
   };
   $("#pin").onclick = () => { const p = prompt("Nouveau NIP (4 chiffres)"); if (p && /^\d{4}$/.test(p)) { S.pin = p; save(); alert("NIP changé"); } };
@@ -1965,7 +1972,7 @@ async function boot() {
   SYL_WORDS = await fetch("data/syllabes.json").then(r => r.json()).catch(() => []);
   SOUND_WORDS = await fetch("data/sons.json").then(r => r.json()).catch(() => []);
   try { const m = await fetch("audio/manifest.json").then(r => r.json()); for (const k in m) MANIFEST[k] = new Set(m[k]); } catch {}
-  if (!S.voice.startsWith("system:") && !MANIFEST[S.voice]) { const first = Object.keys(MANIFEST)[0]; S.voice = first || "system:"; }
+  if (Object.keys(MANIFEST).length && (S.voice === "system:" || (!S.voice.startsWith("system:") && !MANIFEST[S.voice]))) S.voice = MANIFEST[DEFAULTS.voice] ? DEFAULTS.voice : Object.keys(MANIFEST)[0];
   buildPool();
   preload([...HELLOS, ...COMMON_PARTS]);
   await new Promise(r => setTimeout(r, Math.max(0, 1300 - (Date.now() - shown))));
