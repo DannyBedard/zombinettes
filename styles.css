@@ -398,7 +398,7 @@ button.daily { display: block; width: calc(100% - 32px); text-align: left; color
 .zopt.deco .thumbobj { width: 100%; height: 100%; }
 .cabinopts .thumbobj.deco { width: 90%; height: 70%; border-radius: 10px; }
 .noptr { pointer-events: none; }
-#room svg { touch-action: pan-y; } .cit { touch-action: none; }
+#room, #room svg { touch-action: none; }
 .roomwrap { position: relative; }
 .bin { position: absolute; right: 8px; bottom: 8px; width: 54px; height: 54px; border-radius: 50%; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; pointer-events: none; transition: transform .15s, background .15s; }
 .bin.hot { transform: scale(1.3); background: #ef4444; }
@@ -763,7 +763,7 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
 .zdoll { position: absolute; inset: 0 0 10px; }
 .zfloor { position: absolute; left: 50%; bottom: 0; width: min(300px, 80%); height: 40px; transform: translateX(-50%); border-radius: 50%; background: color-mix(in srgb, var(--accent) 60%, #fff); box-shadow: 0 7px 0 color-mix(in srgb, var(--accent) 65%, #000); }
 .zpanel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--paper); border: 3px solid var(--o); border-radius: 24px; box-shadow: 0 6px 0 var(--o); overflow: hidden; }
-.ztabs { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 3px solid var(--o); background: color-mix(in srgb, var(--accent) 30%, #fff); }
+.ztabs { flex: none; display: grid; grid-template-columns: repeat(var(--tabs, 6), 1fr); border-bottom: 3px solid var(--o); background: color-mix(in srgb, var(--accent) 30%, #fff); }
 .ztabs button { min-width: 0; height: 66px; padding: 4px 0 0; color: var(--o); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .ztabs button + button { border-left: 2px solid color-mix(in srgb, var(--o) 18%, transparent); }
 .ztabs span { font-size: 1.9rem; line-height: 1.15; }
@@ -826,6 +826,29 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
   .z-haut .zshapes:first-child, .z-bas .zshapes:first-child { --d: 38px; gap: 5px; } .z-haut .zk-motif, .z-bas .zk-motif2 { --d: 30px; gap: 5px; align-content: center; } .z-haut .zo, .z-bas .zo { border-width: 2px; } .z-haut .zshapes .zo, .z-bas .zshapes .zo { border-radius: 9px; } .z-haut .zo.on, .z-bas .zo.on { box-shadow: 0 0 0 1px var(--paper), 0 0 0 4px var(--accent); }
   .zcoul { flex-basis: 100%; gap: 14px; padding-top: 7px; } .zcibles { --c: 50px; grid-auto-flow: column; } .zcoul .zcols { --n: 6; --d: 29px; gap: 7px 9px; }
   .z-peau .zgrp, .z-souliers .zgrp { --n: 4; --d: 54px; gap: 10px 16px; }
+}
+.roombox { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+.zroom .roomwrap { box-sizing: border-box; width: min(100cqw - 6px, (100cqh - 34px) * 4 / 3 + 16px); max-width: none; margin: 0 0 8px; }
+.roomside { flex: none; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.zroom .tagline { margin: 0; font-size: 1rem; }
+.zroom .ztabs button { height: 54px; } .zroom .ztabs span { font-size: 1.6rem; }
+.zroom .ztray { height: auto; padding: 12px; overflow: auto hidden; }
+.zroom .zopts { flex-wrap: nowrap; width: max-content; margin: 0 auto; gap: 14px; padding: 4px 6px; }
+.zroom .zopt { width: 84px; height: 62px; flex: none; }
+.zroom .zopt.on { transform: none; }
+.zroom .cabinpick .cabinwrap { display: none; }
+.zroom .cabinpick h2 { margin: 6px 0 8px; }
+.zroom .cabinopts { max-width: 480px; gap: 12px; }
+@media (min-width: 600px) and (orientation: portrait) { .zroom .ztabs button { height: 80px; } .zroom .ztabs span { font-size: 2.4rem; } .zroom .tagline { font-size: 1.2rem; } .zroom .ztray { padding: 18px; } .zroom .zopt { width: 98px; height: 74px; } }
+@media (max-width: 599px) and (max-height: 620px) { .zroom .tagline { display: none; } .zroom .ztabs button { height: 46px; } .zroom .ztray { padding: 6px 10px; } .zroom .zopt { width: 64px; height: 48px; } }
+@media (orientation: landscape) and (min-width: 600px) {
+  .zroom { grid-template-columns: minmax(0, 13fr) minmax(0, 7fr); }
+  .zroom .zpanel { flex: 0 1 auto; margin-bottom: 0; } .zroom .ztray { min-height: 0; flex: 0 1 auto; padding: 14px 8px; overflow: hidden auto; } .zroom .zopts { flex-wrap: wrap; width: auto; margin: 0; justify-content: center; }
+  .zroom .ztabs button { height: 66px; } .zroom .ztabs small { font-size: .7rem; } .zroom .zopt { width: 84px; height: 64px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .zroom .tagline { display: none; } .zroom .ztabs button { height: 40px; } .zroom .ztray { padding: 8px 6px; } .zroom .zopt { width: 60px; height: 46px; } .zroom .zopts { gap: 10px; }
+  .zroom .cabinpick h2 { font-size: 1rem; margin: 0 0 6px; } .zroom .cabinopts small { display: none; }
 }
 .zpart { border-radius: 18px; padding: 10px 12px 12px; }
 .zlab, html .zlab { display: inline-block; background: var(--o); color: #fff; border-radius: 8px; padding: 2px 10px; margin-bottom: 8px; font-size: .95rem; font-weight: 800; text-transform: none; letter-spacing: 0; }

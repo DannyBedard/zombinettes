@@ -1538,27 +1538,32 @@ function rewardPool() {
 }
 function fitThumbs() { app.querySelectorAll(".thumbobj:not(.deco)").forEach(sv => { const b = sv.querySelector("g").getBBox(), p = 8; sv.setAttribute("viewBox", `${b.x - p} ${b.y - p} ${b.width + 2 * p} ${b.height + 2 * p}`); }); }
 
-let cabinRoom = "zomb";
+let cabinRoom = "zomb", decoTab = "mur";
+const DECO_TABS = [["range", "🧺", "Rangés"], ["mur", "🖼️", "Murs"], ["sol", "🧱", "Planchers"], ["fenetre", "🌙", "Fenêtres"]];
 function hasReward() { return !!(S.cabin.pending && rewardPool().length); }
+function roomRefresh() { cabinScreen(true); app.classList.remove("enter"); }
 function cabinScreen(chosen) {
   if (!chosen && hasReward()) cabinRoom = "chambre";
   const tabs = `<div class="roomtabs">${[["zomb", "Zombidette", "character"], ["chambre", "La chambre", "house"]].map(([id, lb, n]) => `<button class="pill ${cabinRoom === id ? "on" : ""}" data-room="${id}">${ic(n)} ${lb}</button>`).join("")}</div>`;
   if (cabinRoom === "zomb") return zombEditor(tabs);
   const d = Object.assign({}, DECOR_DEF, S.cabin.decor || {});
-  const decoRow = part => { const opts = DECOR[part].filter(([did]) => decorOwned(part, did)); return opts.length > 1 ? `<div class="zopts">${opts.map(([did]) => `<button class="zopt deco ${d[part] === did ? "on" : ""}" data-part="${part}" data-d="${did}">${itemThumb(`${part}:${did}`)}</button>`).join("")}</div>` : ""; };
-  const decos = ["mur", "sol", "fenetre"].map(decoRow).filter(Boolean).join("");
   const stored = (S.cabin.hidden || []).filter(id => S.cabin.items.includes(id));
-  view(`<div class="section cabinpg">${tabs}
-    ${hasReward() ? `<div class="cabinpick" id="cabinPickTab"></div>` : ""}
-    <div class="cabinwrap roomwrap" id="room">${cabinSvg(true)}<div class="bin" id="bin"><i class="ki" style="--ki:url(img/kenney/ic/basket.png)"></i></div></div>
-    <p class="tagline">${S.cabin.items.length ? "Glisse un objet pour le déplacer, ou dans le panier pour le ranger." : "La chambre est vide… Finis une partie pour choisir un objet!"}</p>
-    ${stored.length ? `<div class="zpart"><div class="zlab">Objets rangés <small>(touche pour le remettre)</small></div><div class="zopts">${stored.map(id => `<button class="zopt stored" data-back="${id}">${itemThumb(id)}</button>`).join("")}</div></div>` : ""}
-    ${decos ? `<div class="zpart"><div class="zlab">Décor</div>${decos}</div>` : ""}</div>`, "cabin");
+  const owned = part => DECOR[part].filter(([did]) => decorOwned(part, did));
+  const dtabs = DECO_TABS.filter(([id]) => id === "range" ? stored.length : owned(id).length > 1);
+  if (dtabs.length && !dtabs.some(([id]) => id === decoTab)) decoTab = dtabs[0][0];
+  const tray = () => decoTab === "range" ? stored.map(id => `<button class="zopt stored" data-back="${id}">${itemThumb(id)}</button>`).join("")
+    : owned(decoTab).map(([did]) => `<button class="zopt deco ${d[decoTab] === did ? "on" : ""}" data-part="${decoTab}" data-d="${did}">${itemThumb(`${decoTab}:${did}`)}</button>`).join("");
+  const panel = dtabs.length ? `<div class="zpanel"><div class="ztabs" style="--tabs:${dtabs.length}">${dtabs.map(([id, emo, lb]) => `<button data-dt="${id}" class="${id === decoTab ? "on" : ""}"><span>${emo}</span><small>${lb}</small></button>`).join("")}</div><div class="ztray"><div class="zopts">${tray()}</div></div></div>` : "";
+  const aide = decoTab === "range" && stored.length ? "Touche un objet pour le remettre." : "Glisse les objets. Le panier les range.";
+  view(`<div class="section cabinpg zed zroom">${tabs}
+    <div class="roombox"><div class="cabinwrap roomwrap" id="room">${cabinSvg(true)}<div class="bin" id="bin"><i class="ki" style="--ki:url(img/kenney/ic/basket.png)"></i></div></div></div>
+    <div class="roomside">${hasReward() ? `<div class="cabinpick" id="cabinPickTab"></div>` : `<p class="tagline">${S.cabin.items.length ? aide : "La chambre est vide… Finis une partie pour choisir un objet!"}</p>${panel}`}</div></div>`, "cabin");
   app.querySelectorAll("[data-room]").forEach(b => b.onclick = () => { cabinRoom = b.dataset.room; cabinScreen(true); });
-  app.querySelectorAll("[data-part]").forEach(b => b.onclick = () => { S.cabin.decor = Object.assign({}, d, { [b.dataset.part]: b.dataset.d }); save(); cabinScreen(true); });
+  app.querySelectorAll("[data-dt]").forEach(b => b.onclick = () => { decoTab = b.dataset.dt; roomRefresh(); });
+  app.querySelectorAll("[data-part]").forEach(b => b.onclick = () => { S.cabin.decor = Object.assign({}, d, { [b.dataset.part]: b.dataset.d }); save(); roomRefresh(); });
   enableDrag($("#room svg"));
   fitThumbs();
-  app.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { S.cabin.hidden = (S.cabin.hidden || []).filter(x => x !== b.dataset.back); save(); cabinScreen(true); });
+  app.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { S.cabin.hidden = (S.cabin.hidden || []).filter(x => x !== b.dataset.back); save(); roomRefresh(); });
   app.querySelectorAll("[data-vis]").forEach(g => g.onclick = () => { g.classList.remove("hi"); void g.getBBox(); g.classList.add("hi"); sfx("sparkle"); say([VISITOR_LINES[g.dataset.vis]]); });
   offerCabin($("#cabinPickTab"));
 }
@@ -1575,19 +1580,19 @@ function enableDrag(svg) {
   });
   if (fixed) save();
   svg.onpointerdown = e => {
-    const g = e.target.closest(".cit"); if (!g) return;
+    const g = e.target.closest(".cit"); if (!g || cur) return;
     e.preventDefault();
-    cur = { g, id: g.dataset.id, p0: posOf(g.dataset.id), s0: pt(e), box: g.getBBox() }; g.classList.add("drag"); svg.setPointerCapture(e.pointerId);
+    cur = { g, pid: e.pointerId, id: g.dataset.id, p0: posOf(g.dataset.id), s0: pt(e), box: g.getBBox() }; g.classList.add("drag"); svg.setPointerCapture(e.pointerId);
   };
   svg.onpointermove = e => {
-    if (!cur) return; const s1 = pt(e);
+    if (!cur || e.pointerId !== cur.pid) return; const s1 = pt(e);
     cur.now = clamp(cur.box, cur.p0.x + s1.x - cur.s0.x, cur.p0.y + s1.y - cur.s0.y);
     const bin = $("#bin"); if (bin) { const r = bin.getBoundingClientRect(); cur.overBin = e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; bin.classList.toggle("hot", cur.overBin); }
     cur.g.setAttribute("transform", `translate(${cur.now.x} ${cur.now.y})`);
   };
-  svg.onpointerup = svg.onpointercancel = () => {
-    if (!cur) return; cur.g.classList.remove("drag");
-    if (cur.overBin) { sfx("whoosh"); S.cabin.hidden = [...new Set((S.cabin.hidden || []).concat(cur.id))]; save(); cur = null; say(["Rangé!"]); return cabinScreen(true); }
+  svg.onpointerup = svg.onpointercancel = e => {
+    if (!cur || e.pointerId !== cur.pid) return; cur.g.classList.remove("drag");
+    if (cur.overBin) { sfx("whoosh"); S.cabin.hidden = [...new Set((S.cabin.hidden || []).concat(cur.id))]; save(); cur = null; say(["Rangé!"]); return roomRefresh(); }
     if (cur.now) { S.cabin.pos = Object.assign({}, S.cabin.pos || {}, { [cur.id]: cur.now }); save(); }
     cur = null;
   };
@@ -1662,6 +1667,7 @@ function offerCabin(box, silent) {
     save(); sfx("sparkle");
     box.innerHTML = `<div class="cabinwrap small">${cabinSvg(true)}</div>${visit ? `<div class="toast streak"><span class="ic zsurp">${zombinette("surprise")}</span><div><div class="tt">Surprise!</div><div class="tn">${cap(visit[1])} vient visiter la cabane!</div></div></div>` : ""}`;
     say([it[1], ...(visit ? [{ pause: 400 }, "Surprise! Quelqu'un vient visiter la cabane!"] : [])]);
+    if (box.id === "cabinPickTab") $("#room svg").outerHTML = cabinSvg(true);
     if (box.id === "cabinPickTab") setTimeout(() => { if ($("#cabinPickTab")) cabinScreen(); }, 2500);
   });
   if (!silent) say(["Choisis ta décoration!"]);
