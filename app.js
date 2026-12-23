@@ -1336,16 +1336,28 @@ const OUT = "#2b1d3d";
 const ZOPT = {
   hair: [["#7c3aed", "violet"], ["#f472b6", "rose"], ["#3b82f6", "bleu"], ["#22c55e", "vert"], ["#ea580c", "roux"], ["#facc15", "blond"], ["#1f2937", "noir"]],
   style: [["frise", "🌀", "Frisé"], ["couettes", "🎀", "Couettes"], ["court", "💇‍♀️", "Court"], ["long", "👱‍♀️", "Long"]],
-  outfit: [["veste", "🧥"], ["robe", "👗"], ["pantalon", "👖"], ["short", "🩳"]],
-  dress: [["#1e3a8a", "marine"], ["#ec4899", "rose"], ["#8b5cf6", "violet"], ["#3b82f6", "bleu"], ["#22c55e", "vert"], ["#facc15", "jaune"], ["#ef4444", "rouge"], ["#1f2937", "noir"], ["#f8fafc", "blanc"]],
+  top: [["veste", "Veste"], ["tshirt", "T-shirt"], ["chandail", "Chandail"], ["camisole", "Camisole"]],
+  bottom: [["jupe", "Jupe"], ["pantalon", "Pantalon"], ["short", "Short"]],
+  motif2: [["aucun", "Uni"], ["pieces", "Pièces"], ["bordure", "Bordure"], ["rayures", "Rayures"], ["pois", "Pois"], ["carreaux", "Carreaux"]],
+  dress: [["#ec4899", "rose"], ["#9f1239", "bordeaux"], ["#ef4444", "rouge"], ["#f59e0b", "orange"], ["#facc15", "jaune"], ["#22c55e", "vert"], ["#3b82f6", "bleu"], ["#1e3a8a", "marine"], ["#8b5cf6", "violet"], ["#1f2937", "noir"], ["#9ca3af", "gris"], ["#f8fafc", "blanc"]],
   acc: [["coeur", "💙"], ["aucun", "⬜"]],
   motif: [["etoile", "⭐"], ["coeur", "❤️"], ["eclair", "⚡"], ["note", "🎵"], ["crane", "💀"], ["aucun", "⬜"]],
   shoes: [["#7c3aed", "violet"], ["#f472b6", "rose"], ["#ef4444", "rouge"], ["#3b82f6", "bleu"], ["#22c55e", "vert"], ["#facc15", "jaune"], ["#1f2937", "noir"], ["#f8fafc", "blanc"]],
   hands: [["#86d49a", "peau"], ["#f472b6", "rose"], ["#8b5cf6", "violet"], ["#3b82f6", "bleu"], ["#22c55e", "vert"], ["#facc15", "jaune"], ["#ef4444", "rouge"], ["#f8fafc", "blanc"], ["#1f2937", "noir"]]
 };
 ZOPT.skin = [["#9ae6a6", "vert zombie"], ["#c7d2de", "gris"], ["#a5d8ff", "bleu"], ["#d8b4fe", "mauve"], ["#fcd9bd", "pêche"], ["#e0b98f", "beige"], ["#a8754f", "brun"], ["#6e4b32", "brun foncé"]];
-ZOPT.dress2 = [["#9f1239", "bordeaux"], ...ZOPT.dress];
-const ZDEF = { hair: "#22c55e", style: "frise", outfit: "veste", dress: "#1e3a8a", dress2: "#9f1239", motif: "aucun", shoes: "#1f2937", hands: "#86d49a", acc: "coeur", skin: "#9ae6a6" };
+ZOPT.top2 = ZOPT.low = ZOPT.low2 = ZOPT.dress;
+const ZDEF = { hair: "#22c55e", style: "frise", top: "veste", dress: "#1e3a8a", top2: "#9f1239", motif: "aucun", bottom: "jupe", low: "#9ca3af", low2: "#f59e0b", motif2: "pieces", shoes: "#1f2937", hands: "#86d49a", acc: "coeur", skin: "#9ae6a6" };
+function zlook(over) {
+  let s = S.zomb || {};
+  if (s.outfit && !s.top) {
+    const { outfit, dress2, ...reste } = s, c2 = dress2 || "#9f1239";
+    s = Object.assign(reste, outfit === "veste" ? { top: "veste", top2: c2, bottom: "jupe", low: c2 === "#9f1239" ? ZDEF.low : c2 }
+      : outfit === "robe" ? { top: "camisole", top2: s.dress, bottom: "jupe", low: s.dress, low2: c2, motif2: "bordure" }
+      : { top: "tshirt", top2: s.dress, bottom: outfit, low: c2, motif2: "aucun" });
+  }
+  return Object.assign({}, ZDEF, s, over);
+}
 const PEAU = "#86d49a", limbOf = z => shade(z.skin, 0, 0.1), handOf = z => z.hands === PEAU ? limbOf(z) : z.hands;
 const MOTIFS = {
   etoile: `<path d="M50 74 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="#fde047" stroke="${OUT}" stroke-width="1.5"/>`,
@@ -1355,18 +1367,40 @@ const MOTIFS = {
   crane: `<circle cx="50" cy="83" r="8" fill="#f8fafc" stroke="${OUT}" stroke-width="1.5"/><circle cx="47" cy="82" r="2" fill="${OUT}"/><circle cx="53" cy="82" r="2" fill="${OUT}"/><path d="M47 89 h6" stroke="${OUT}" stroke-width="1.5"/>`,
   aucun: ""
 };
-function outfitSvg(z) {
-  const st = `stroke="${OUT}" stroke-width="3" stroke-linejoin="round"`, low = z.dress2;
-  if (z.outfit === "veste") return `<path d="M32 94 L68 94 L73 113 L27 113 Z" fill="${low}" ${st}/><path d="M44 95 L58 95 L52 112 Z" fill="${shade(low, 255, 0.35)}"/><path d="M29 104 L40 104 L38 112 L28 112 Z" fill="${shade(low, 0, 0.25)}"/><path d="M32 94 L68 94 L73 113 L27 113 Z" fill="none" ${st}/>
-    <path d="M34 66 L66 66 L68 96 L32 96 Z" fill="${z.dress}" ${st}/><path d="M44 67 L56 67 L55 95 L45 95 Z" fill="${shade(z.dress, 255, 0.5)}" stroke="${OUT}" stroke-width="2"/>`;
-  if (z.outfit === "pantalon") return `<path d="M36 92 h13 l-1 34 h-11 z M51 92 h13 l-1 34 h-11 z" fill="${low}" ${st}/><path d="M34 66 L66 66 L69 95 L31 95 Z" fill="${z.dress}" ${st}/>`;
-  if (z.outfit === "short") return `<path d="M35 92 h14 l-1 14 h-12 z M51 92 h14 l-1 14 h-12 z" fill="${low}" ${st}/><path d="M34 66 L66 66 L69 95 L31 95 Z" fill="${z.dress}" ${st}/>`;
-  return `<path d="M34 66 L66 66 L76 108 L24 108 Z" fill="${z.dress}" ${st}/><path d="M24 108 L76 108 L72.9 95 L27.1 95 Z" fill="${low}" ${st}/>`;
+const TROU = `stroke="${OUT}" stroke-width="3" stroke-linejoin="round"`;
+const HAUTS = {
+  veste: z => `<path d="M34 66 L66 66 L68 96 L32 96 Z" fill="${z.dress}" ${TROU}/><path d="M44 67 L56 67 L55 95 L45 95 Z" fill="${z.top2}" stroke="${OUT}" stroke-width="2"/>`,
+  tshirt: z => `<path d="M34 66 L66 66 L69 95 L31 95 Z" fill="${z.dress}" ${TROU}/><path d="M41 66 Q50 77 59 66 Z" fill="${z.top2}" stroke="${OUT}" stroke-width="2"/>`,
+  chandail: z => `<path d="M34 66 L66 66 L69 95 L31 95 Z" fill="${z.dress}" ${TROU}/><path d="M31.7 89 L68.3 89 L69 95 L31 95 Z" fill="${z.top2}" ${TROU}/><path d="M40 65 H60 V70 H40 Z" fill="${z.top2}" stroke="${OUT}" stroke-width="2"/>`,
+  camisole: z => `<path d="M36 66 L64 66 L66 80 L34 80 Z" fill="${z.skin}" ${TROU}/><path d="M39 76 V64 M61 76 V64" stroke="${OUT}" stroke-width="8"/><path d="M39 76 V64 M61 76 V64" stroke="${z.top2}" stroke-width="4"/><path d="M33.5 74 Q50 80 66.5 74 L69 95 L31 95 Z" fill="${z.dress}" ${TROU}/>`
+};
+const BAS = {
+  jupe: ["M32 92 L68 92 L74 113 L26 113 Z", 107, 114],
+  pantalon: ["M34 91 H66 L65 126 H53 L50 103 L47 126 H35 Z", 119, 127],
+  short: ["M34 91 H66 L68 109 H53 L50 102 L47 109 H32 Z", 103, 110]
+};
+const grille = (x0, x1, dx, y0, y1, dy, f) => { let out = ""; for (let y = y0, r = 0; y <= y1; y += dy, r++) for (let x = x0 + (r % 2) * dx / 2; x <= x1; x += dx) out += f(x, y); return out; };
+const TISSUS = {
+  aucun: () => "",
+  pieces: (z, t) => t === "jupe" ? `<path d="M44 95 L58 95 L52 112 Z" fill="${z.low2}"/><path d="M29 104 L40 104 L38 113 L26 113 Z" fill="${z.low2}"/>`
+    : t === "pantalon" ? `<g fill="${z.low2}" stroke="${OUT}" stroke-width="1.5"><path d="M37 109 l8 -1 0 8 -8 1 z M55 101 l8 1 -1 8 -7 -1 z"/></g>` : `<g fill="${z.low2}" stroke="${OUT}" stroke-width="1.5"><path d="M37 98 l8 -1 0 8 -8 1 z M56 97 l7 1 -1 7 -6 -1 z"/></g>`,
+  bordure: (z, t) => `<path d="M20 ${BAS[t][1]} H80 V${BAS[t][2]} H20 Z" fill="${z.low2}" stroke="${OUT}" stroke-width="2"/>`,
+  rayures: z => `<path d="${[26, 34, 42, 50, 58, 66, 74].map(x => `M${x} 90 V128`).join(" ")}" stroke="${z.low2}" stroke-width="3.6"/>`,
+  pois: z => `<g fill="${z.low2}">${grille(26, 76, 8, 99, 125, 5.5, (x, y) => `<circle cx="${x}" cy="${y}" r="1.9"/>`)}</g>`,
+  carreaux: z => `<path d="${[29, 38, 47, 56, 65, 74].map(x => `M${x} 90 V128`).join(" ")} ${[100, 108, 116, 124].map(y => `M20 ${y} H80`).join(" ")}" stroke="${z.low2}" stroke-width="3" stroke-opacity=".75"/>`
+};
+let zclip = 0;
+function basSvg(z) {
+  const [d] = BAS[z.bottom], id = `zc${++zclip}`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${z.low}"/><g clip-path="url(#${id})">${TISSUS[z.motif2](z, z.bottom)}</g><path d="${d}" fill="none" ${TROU}/>`;
+}
+function brasSvg(z, d) {
+  const long = z.top === "veste" || z.top === "chandail", bout = (c, n) => `<path d="${d}" class="zarm" style="stroke:${c};stroke-dasharray:${n} 99"/>`;
+  return `<path d="${d}" class="zarm-o"/><path d="${d}" class="zarm" style="stroke:${long ? z.dress : limbOf(z)}"/>${z.top === "tshirt" ? bout(OUT, 9) + bout(z.top2, 6.5) : ""}`;
 }
 function zombinette(pose = "idle", over) {
-  const z = Object.assign({}, ZDEF, S.zomb || {}, over);
-  const sleeve = ` style="stroke:${z.outfit === "veste" ? z.dress : limbOf(z)}"`, hc = handOf(z);
-  const arm = d => `<path d="${d}" class="zarm-o"/><path d="${d}" class="zarm"${sleeve}/>`;
+  const z = zlook(over), hc = handOf(z);
+  const arm = d => brasSvg(z, d);
   const hand = (x, y, fx, fy) => {
     const a = Math.atan2(y - fy, x - fx), tips = [-0.8, -0.27, 0.27, 0.8].map(o => [x + Math.cos(a + o) * 9, y + Math.sin(a + o) * 9].map(v => v.toFixed(1)));
     const f = tips.map(([tx, ty]) => `M${x} ${y} L${tx} ${ty}`).join(" ");
@@ -1397,7 +1431,7 @@ function zombinette(pose = "idle", over) {
     <rect x="37" y="104" width="9" height="24" rx="4" fill="${limbOf(z)}" stroke="${OUT}" stroke-width="3"/><rect x="54" y="104" width="9" height="24" rx="4" fill="${limbOf(z)}" stroke="${OUT}" stroke-width="3"/>
     <path d="M33 130 h15 v-6 h-12 z M52 130 h15 l-3 -6 h-12 z" fill="${z.shoes}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>
     ${hairBack}${arms}
-    ${outfitSvg(z)}${MOTIFS[z.motif] || ""}
+    ${basSvg(z)}${HAUTS[z.top](z)}${MOTIFS[z.motif] || ""}
     ${tails}
     <circle cx="50" cy="40" r="25" fill="${z.skin}" stroke="${OUT}" stroke-width="3"/>
     ${z.style === "frise" ? [[29, 27, 7], [37, 20, 7.5], [46, 16, 7.5], [55, 16, 7.5], [64, 20, 7.5], [71, 27, 7]].map(c => curl(...c)).join("") : `<path d="M25 38 Q27 14 50 14 Q73 14 75 38 Q66 26 52 28 Q44 22 34 30 Q30 33 25 38 Z" fill="${z.hair}" stroke="${OUT}" stroke-width="3" stroke-linejoin="round"/>`}
@@ -1558,47 +1592,57 @@ function enableDrag(svg) {
     cur = null;
   };
 }
-const ZTABS = [["peau", "🧑", "Peau", ["skin"]], ["cheveux", "💇‍♀️", "Cheveux", ["style", "hair"]], ["linge", "👗", "Linge", ["outfit", "motif"]], ["couleurs", "🎨", "Couleurs", []], ["souliers", "👟", "Souliers", ["shoes"]], ["mains", "🧤", "Mains", ["hands", "acc"]]];
-const ZTHUMB = { style: "4 -4 92 92", outfit: "16 60 68 68", motif: "30 63 40 40", acc: "-2 58 46 52" };
-const ZNOMS = { frise: "Frisé", couettes: "Couettes", court: "Court", long: "Long", veste: "Veste", robe: "Robe", pantalon: "Pantalon", short: "Short", etoile: "Étoile", coeur: "Cœur", eclair: "Éclair", note: "Note", crane: "Crâne", aucun: "Rien" };
-const ZPIECES = [["dress", "Haut"], ["dress2", "Bas"]];
-let zTab = "cheveux", zPiece = "dress";
+const ZTABS = [["peau", "🧑", "Peau", ["skin"]], ["cheveux", "💇‍♀️", "Cheveux", ["style", "hair"]], ["haut", "👕", "Haut", ["top", "motif"], ["dress", "top2"]], ["bas", "👖", "Bas", ["bottom", "motif2"], ["low", "low2"]], ["souliers", "👟", "Souliers", ["shoes"]], ["mains", "🧤", "Mains", ["hands", "acc"]]];
+const ZTHUMB = { style: "4 -4 92 92", top: "17 49 66 66", motif: "30 63 40 40", bottom: "24 83 52 52", motif2: "28 88 44 44", acc: "-2 58 46 52" };
+const ZNOMS = { frise: "Frisé", couettes: "Couettes", court: "Court", long: "Long", etoile: "Étoile", coeur: "Cœur", eclair: "Éclair", note: "Note", crane: "Crâne", aucun: "Rien" };
+const PALE = "#c8bfd8";
+function cibleSvg(k) {
+  const z = zlook(), haut = k === "dress" || k === "top2", gris = { dress: PALE, top2: PALE, low: PALE, low2: PALE };
+  const v = Object.assign({}, z, gris, { [k]: z[k] });
+  return haut ? `<svg viewBox="13 58 74 44">${brasSvg(v, "M30 74 L21 92") + brasSvg(v, "M70 74 L79 92") + HAUTS[v.top](v)}</svg>`
+    : `<svg viewBox="${z.bottom === "pantalon" ? "20 88 60 41" : "20 84 60 34"}">${basSvg(v)}</svg>`;
+}
+let zTab = "cheveux", zCible = 0;
 function zombEditor(tabs) {
-  const look = () => Object.assign({}, ZDEF, S.zomb || {});
   const thumb = (k, v) => zombinette("idle", { [k]: v }).replace('viewBox="0 0 100 140"', `viewBox="${ZTHUMB[k]}"`);
-  const couleur = (k, v) => k === "hands" && v === PEAU ? limbOf(look()) : v;
+  const couleur = (k, v) => k === "hands" && v === PEAU ? limbOf(zlook()) : v;
   view(`<div class="section cabinpg zed">${tabs}
     <div class="zstage" id="zstage"><div class="zfloor"></div><div class="zdoll" id="zprev"></div></div>
     <div class="zpanel"><div class="ztabs">${ZTABS.map(([id, emo, lb]) => `<button data-zt="${id}"><span>${emo}</span><small>${lb}</small></button>`).join("")}</div>
       <div class="ztray" id="ztray"></div></div></div>`, "cabin");
   app.querySelectorAll("[data-room]").forEach(b => b.onclick = () => { cabinRoom = b.dataset.room; cabinScreen(true); });
   const pose = p => { const d = $("#zprev"); if (d) d.innerHTML = zombinette(p).replace("viewBox", `preserveAspectRatio="xMidYMax meet" viewBox`); };
-  const mark = () => { app.querySelectorAll(".zo").forEach(b => { const { k, v } = b.dataset;
-    b.classList.toggle("on", look()[k] === v);
-    if (ZTHUMB[k]) b.innerHTML = thumb(k, v); else b.style.background = couleur(k, v); });
-    app.querySelectorAll("[data-piece] i").forEach(i => i.style.background = look()[i.parentNode.dataset.piece]); };
+  const mark = () => {
+    app.querySelectorAll(".zo").forEach(b => { const { k, v } = b.dataset;
+      b.classList.toggle("on", zlook()[k] === v);
+      if (ZTHUMB[k]) b.innerHTML = thumb(k, v); else b.style.background = couleur(k, v); });
+    app.querySelectorAll("[data-cible]").forEach(b => b.innerHTML = cibleSvg(b.dataset.cible));
+  };
+  const groupe = k => `<div class="zgrp ${ZTHUMB[k] ? "zshapes" : "zcols"} zk-${k}">${ZOPT[k].map(([v, nom]) => `<button class="zo" data-k="${k}" data-v="${v}" aria-label="${ZNOMS[v] || nom}"></button>`).join("")}</div>`;
   const open = id => {
     zTab = id; app.querySelectorAll("[data-zt]").forEach(b => b.classList.toggle("on", b.dataset.zt === id));
-    const tray = $("#ztray"), pieces = id === "couleurs" ? ZPIECES : null;
-    const keys = pieces ? [zPiece] : ZTABS.find(t => t[0] === id)[3];
-    tray.className = `ztray z-${id}`; tray.scrollTop = 0;
-    tray.innerHTML = (pieces ? `<div class="zpieces">${pieces.map(([k, nom]) => `<button data-piece="${k}" class="${k === zPiece ? "on" : ""}"><i></i>${nom}</button>`).join("")}</div>` : "") + keys.map(k => `<div class="zgrp ${ZTHUMB[k] ? "zshapes" : "zcols"} zk-${k}">${ZOPT[k].map(([v, nom]) => `<button class="zo" data-k="${k}" data-v="${v}" aria-label="${ZTHUMB[k] ? ZNOMS[v] : nom}"></button>`).join("")}</div>`).join("");
+    const tray = $("#ztray"), [, , , keys, cibles] = ZTABS.find(t => t[0] === id), uni = id === "bas" && zlook().motif2 === "aucun";
+    if (uni) zCible = 0;
+    const visibles = cibles && (uni ? cibles.slice(0, 1) : cibles);
+    tray.className = `ztray z-${id}`;
+    tray.innerHTML = keys.map(groupe).join("") + (cibles ? `<div class="zcoul"><div class="zcibles">${visibles.map((k, n) => `<button data-cible="${k}" class="${n === zCible ? "on" : ""}" aria-label="${n ? "Couleur secondaire" : "Couleur"}"></button>`).join("")}</div>${groupe(cibles[zCible])}</div>` : "");
     mark();
-    tray.querySelectorAll("[data-piece]").forEach(b => b.onclick = () => { zPiece = b.dataset.piece; open("couleurs"); });
+    tray.querySelectorAll("[data-cible]").forEach((b, n) => b.onclick = () => { zCible = n; open(id); });
     tray.querySelectorAll(".zo").forEach(b => b.onclick = () => {
       const { k, v } = b.dataset;
-      S.zomb = Object.assign({}, ZDEF, S.zomb || {}, { [k]: v }, k === "hands" ? { handsSet: true } : {}); save(); mark();
+      S.zomb = Object.assign(zlook(), { [k]: v }, k === "hands" ? { handsSet: true } : {}); save();
+      if (k === "motif2") open(id); else mark();
       pose(k === "acc" ? "idle" : "happy"); clearTimeout(zombEditor.t); zombEditor.t = setTimeout(() => pose("idle"), 900);
     });
   };
-  app.querySelectorAll("[data-zt]").forEach(b => b.onclick = () => open(b.dataset.zt));
+  const choisir = id => { if (id !== zTab) zCible = 0; open(id); $("#ztray").scrollTop = 0; };
+  app.querySelectorAll("[data-zt]").forEach(b => b.onclick = () => choisir(b.dataset.zt));
   $("#zstage").onclick = e => {
     const svg = $("#zprev svg"), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     const { x, y } = p.matrixTransform(svg.getScreenCTM().inverse()), near = (cx, cy, r) => Math.hypot(x - cx, y - cy) < r;
     if (x < -8 || x > 108 || y < -8 || y > 140) return;
     sfx("tap");
-    if (zTab === "couleurs" && y >= 66 && y <= 126 && x > 27 && x < 73) { zPiece = y > 94 ? "dress2" : "dress"; return open("couleurs"); }
-    open(near(12, 72, 13) || near(20, 101, 13) || near(87, 54, 13) ? "mains" : near(50, 44, 19) ? "peau" : y < 66 ? "cheveux" : y > 115 ? "souliers" : "linge");
+    choisir(near(12, 72, 13) || near(20, 101, 13) || near(87, 54, 13) ? "mains" : near(50, 44, 19) ? "peau" : y < 66 ? "cheveux" : y > (zlook().bottom === "pantalon" ? 121 : 115) ? "souliers" : y > 95 ? "bas" : "haut");
   };
   pose("idle"); open(zTab);
 }
