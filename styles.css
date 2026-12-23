@@ -380,9 +380,6 @@ button.daily { display: block; width: calc(100% - 32px); text-align: left; color
 #app { z-index: 1; }
 
 /* Ma Zombinette */
-.zedit { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: center; margin-top: 8px; }
-.zprev { width: 170px; height: 238px; flex: none; background: var(--surface); border-radius: 20px; padding: 12px; }
-.zparts { flex: 1; min-width: 280px; display: grid; gap: 10px; }
 .zpart { background: var(--surface); border-radius: 14px; padding: 10px 12px; }
 .zlab { font-weight: 800; margin-bottom: 6px; }
 .zrow + .zrow { margin-top: 6px; }
@@ -447,11 +444,11 @@ html[data-bg="color"] body, html body { background: var(--bg); font-family: "Lis
 body::before, .sky { display: none !important; }
 html[data-bg="color"] .card, html[data-bg="color"] .tilecard, html[data-bg="color"] .toast { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
-.card, .tilecard, .daily, .hintbox, .zpart, .zprev, .toast, .sticker, .voice, .prog, .sgroup, .choice, .tile, .slot, .pad button, .typed, .stars,
+.card, .tilecard, .daily, .hintbox, .zpart, .toast, .sticker, .voice, .prog, .sgroup, .choice, .tile, .slot, .pad button, .typed, .stars,
 .topbar .back, .mute, .rhythm span, .drum, .taps span, .dact, .pill, .sw, .who, .cslot, #app.immersive .stage, .hello, .parent, .tabbar, .blockbtn, .zopt.txt, .figq img, .choice.fig {
   --ink: var(--k-ink); --muted: var(--k-muted); --surface2: var(--k-grey); --line: var(--k-line); color: var(--ink); }
 
-.card, .daily, .hintbox, .zpart, .zprev, .sgroup, .prog, .toast { background: #fff; border: 0; border-radius: 12px; box-shadow: 0 5px 0 var(--k-white-dk); }
+.card, .daily, .hintbox, .zpart, .sgroup, .prog, .toast { background: #fff; border: 0; border-radius: 12px; box-shadow: 0 5px 0 var(--k-white-dk); }
 .toast { border-left: 0; box-shadow: 0 5px 0 var(--k-white-dk), inset 6px 0 0 var(--accent); }
 #app.immersive .stage { background: #fff; box-shadow: 0 6px 0 var(--k-white-dk); border-radius: 16px; }
 #app.immersive .stage::after { display: none; }
@@ -653,6 +650,13 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
 .week span.done i { border: 0; background: none; }
 .week span.done i .kstar { width: 34px; }
 .week span.today i { border: 3px solid var(--o); background: #fff; }
+@media (max-width: 560px) {
+  .daily, button.daily { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; }
+  .daily .dbody { display: contents; }
+  .daily .dbody > b { grid-area: 1 / 2; } .daily .dstar { grid-area: 1 / 1; width: 54px; } .daily .go { grid-area: 1 / 3; width: 56px; height: 56px; }
+  .daily .week { grid-area: 2 / 1 / 3 / 4; width: 100%; max-width: none; margin: 0; }
+  .daily .week i { width: 36px; height: 36px; } .daily .week span.done i .kstar { width: 40px; } .daily .week small { font-size: .85rem; }
+}
 .week small, .result .week small { color: var(--o); font-size: .75rem; }
 .result .week small { color: #fff; }
 .doors { margin: 0; gap: 16px; padding-top: 10px; }
@@ -753,8 +757,67 @@ html .numpad button[data-k="⌫"] { background: #ffe6a8; box-shadow: 0 5px 0 var
 
 .roomtabs { display: flex; width: fit-content; margin: 0 auto 16px; gap: 6px; padding: 6px; background: rgba(43,29,61,.3); border-radius: 999px; }
 .roomtabs .pill { font-size: 1.15rem; padding: 10px 20px; margin: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
-.zprev { background: radial-gradient(90% 60% at 50% 100%, color-mix(in srgb, var(--accent) 35%, #fff) 0 45%, transparent 46%), var(--paper); border: 3px solid var(--o); border-radius: 24px; box-shadow: 0 6px 0 var(--o); width: 200px; height: 280px; position: sticky; top: calc(var(--safe-top) + 10px); z-index: 4; }
-@media (max-width: 560px) { .zprev { width: 100%; height: 178px; padding: 14px 12px 8px; } }
+.zed { display: flex; flex-direction: column; align-items: stretch; height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 124px); height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 124px); min-height: 440px; padding-top: 10px; }
+.zed .roomtabs { margin-bottom: 6px; flex: none; }
+.zstage { position: relative; flex: 1 1 0; min-height: 150px; margin-bottom: 12px; cursor: pointer; }
+.zdoll { position: absolute; inset: 0 0 10px; }
+.zfloor { position: absolute; left: 50%; bottom: 0; width: min(300px, 80%); height: 40px; transform: translateX(-50%); border-radius: 50%; background: color-mix(in srgb, var(--accent) 60%, #fff); box-shadow: 0 7px 0 color-mix(in srgb, var(--accent) 65%, #000); }
+.zpanel { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; background: var(--paper); border: 3px solid var(--o); border-radius: 24px; box-shadow: 0 6px 0 var(--o); overflow: hidden; }
+.ztabs { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 3px solid var(--o); background: color-mix(in srgb, var(--accent) 30%, #fff); }
+.ztabs button { min-width: 0; height: 66px; padding: 4px 0 0; color: var(--o); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.ztabs button + button { border-left: 2px solid color-mix(in srgb, var(--o) 18%, transparent); }
+.ztabs span { font-size: 1.9rem; line-height: 1.15; }
+.ztabs small { font-size: .74rem; font-weight: 800; }
+.ztabs button.on { background: var(--paper); box-shadow: inset 0 6px 0 var(--accent); }
+.ztray { height: 246px; min-height: 0; flex: 0 1 auto; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; }
+.zgrp { display: grid; grid-template-columns: repeat(var(--n, 5), var(--d, 54px)); justify-content: center; gap: 10px; }
+.zo { width: var(--d, 54px); height: var(--d, 54px); padding: 0; border: 3px solid var(--o); border-radius: 50%; box-shadow: 0 3px 0 var(--o); transition: transform .15s cubic-bezier(.3, 1.6, .5, 1); }
+.zo:active { transform: scale(.9); }
+.zo.on { box-shadow: 0 0 0 3px var(--paper), 0 0 0 7px var(--accent); }
+.zshapes { --n: 4; --d: 72px; }
+.zshapes .zo { border-radius: 16px; background: #fff; overflow: hidden; }
+.zshapes .zomb { overflow: hidden; display: block; pointer-events: none; }
+.zk-motif { --n: 6; --d: 48px; gap: 8px; }
+.zk-motif .zo { border-radius: 12px; }
+.zpieces { display: flex; justify-content: center; gap: 8px; }
+.zpieces button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px 8px 8px; background: #fff; color: var(--o); border: 3px solid var(--o); border-radius: 999px; box-shadow: 0 3px 0 var(--o); font-size: 1.02rem; font-weight: 800; white-space: nowrap; }
+.zpieces i { width: 26px; height: 26px; flex: none; border: 3px solid var(--o); border-radius: 50%; }
+.zpieces button.on { box-shadow: 0 0 0 3px var(--paper), 0 0 0 7px var(--accent); }
+.zk-acc { grid-template-columns: repeat(2, var(--d)); }
+.z-cheveux .zcols { --n: 4; }
+.z-peau .zgrp, .z-souliers .zgrp { --n: 4; --d: 66px; gap: 14px; }
+@media (max-width: 420px) { .zpieces { gap: 11px; } .zpieces button { font-size: .95rem; gap: 5px; padding: 7px 9px 7px 6px; } .zpieces i { width: 24px; height: 24px; } }
+@media (max-width: 480px) { .roomtabs .pill { font-size: 1.05rem; padding: 10px 14px; white-space: nowrap; } }
+@media (max-width: 360px) {
+  .daily .week i { width: 30px; height: 30px; } .daily .week span.done i .kstar { width: 34px; }
+  .roomtabs .pill { font-size: .95rem; padding: 8px 10px; } .ztabs button { height: 54px; } .ztabs small { font-size: .62rem; } .ztray { padding: 10px 8px; gap: 8px; }
+  .zpieces { gap: 6px; } .zpieces button { font-size: .85rem; gap: 4px; padding: 6px 8px 6px 5px; } .zpieces i { width: 20px; height: 20px; }
+  .zgrp { --d: 44px; gap: 8px; } .zshapes { --d: 58px; } .zk-motif { --d: 38px; } .z-peau .zgrp, .z-souliers .zgrp { --d: 56px; }
+}
+@media (min-width: 600px) {
+  .ztabs button { height: 80px; } .ztabs span { font-size: 2.4rem; } .ztabs small { font-size: .95rem; }
+  .ztray { height: 330px; padding: 18px; gap: 16px; }
+  .zgrp { --n: 5; --d: 68px; gap: 14px; } .zshapes { --n: 4; --d: 104px; } .zk-motif { --n: 6; --d: 72px; gap: 12px; }
+  .zpieces button { font-size: 1.3rem; padding: 10px 20px 10px 12px; } .zpieces i { width: 34px; height: 34px; }
+  .z-peau .zgrp, .z-souliers .zgrp { --d: 88px; gap: 20px; }
+}
+@media (orientation: landscape) and (min-width: 600px) {
+  .zed { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 20px; }
+  .zed .roomtabs { grid-column: 1 / -1; margin-bottom: 14px; }
+  .zstage { margin: 0; } .zpanel { margin-bottom: 8px; } .ztray { flex: 1 1 0; height: auto; }
+}
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 679px) { .ztray { padding: 10px; gap: 10px; } }
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 680px) {
+  .zgrp { --d: 76px; } .zshapes { --d: 116px; } .zk-motif { --d: 78px; }
+  .z-couleurs .zgrp { --d: 88px; } .z-peau .zgrp, .z-souliers .zgrp { --d: 104px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .zed { min-height: 250px; padding-top: 4px; } .zed .roomtabs { margin-bottom: 4px; padding: 3px; } .zed .roomtabs .pill { padding: 5px 16px; }
+  .ztabs button { height: 46px; } .ztabs span { font-size: 1.7rem; } .ztabs small { display: none; }
+  .ztray { justify-content: space-evenly; padding: 8px; gap: 8px; }
+  .zgrp { --n: 9; --d: 37px; gap: 7px; } .zshapes { --n: 4; --d: 62px; } .zk-motif { --n: 6; --d: 46px; } .z-cheveux .zcols { --n: 7; } .zk-acc { --n: 2; }
+  .z-couleurs .zgrp { --n: 10; --d: 34px; gap: 6px; } .zpieces button { font-size: 1.05rem; padding: 5px 14px 5px 8px; } .zpieces i { width: 24px; height: 24px; } .z-peau .zgrp, .z-souliers .zgrp { --n: 4; --d: 54px; gap: 10px 16px; }
+}
 .zpart { border-radius: 18px; padding: 10px 12px 12px; }
 .zlab, html .zlab { display: inline-block; background: var(--o); color: #fff; border-radius: 8px; padding: 2px 10px; margin-bottom: 8px; font-size: .95rem; font-weight: 800; text-transform: none; letter-spacing: 0; }
 .zlab small { color: rgba(255,255,255,.75); }

@@ -1357,14 +1357,14 @@ const MOTIFS = {
 };
 function outfitSvg(z) {
   const st = `stroke="${OUT}" stroke-width="3" stroke-linejoin="round"`, low = z.dress2;
-  if (z.outfit === "veste") return `<path d="M32 94 L68 94 L73 113 L27 113 Z" fill="#9ca3af" ${st}/><path d="M44 95 L58 95 L52 112 Z" fill="#f59e0b"/><path d="M29 104 L40 104 L38 112 L28 112 Z" fill="#8b5cf6"/><path d="M32 94 L68 94 L73 113 L27 113 Z" fill="none" ${st}/>
-    <path d="M34 66 L66 66 L68 96 L32 96 Z" fill="${z.dress}" ${st}/><path d="M44 67 L56 67 L55 95 L45 95 Z" fill="${z.dress2}" stroke="${OUT}" stroke-width="2"/>`;
+  if (z.outfit === "veste") return `<path d="M32 94 L68 94 L73 113 L27 113 Z" fill="${low}" ${st}/><path d="M44 95 L58 95 L52 112 Z" fill="${shade(low, 255, 0.35)}"/><path d="M29 104 L40 104 L38 112 L28 112 Z" fill="${shade(low, 0, 0.25)}"/><path d="M32 94 L68 94 L73 113 L27 113 Z" fill="none" ${st}/>
+    <path d="M34 66 L66 66 L68 96 L32 96 Z" fill="${z.dress}" ${st}/><path d="M44 67 L56 67 L55 95 L45 95 Z" fill="${shade(z.dress, 255, 0.5)}" stroke="${OUT}" stroke-width="2"/>`;
   if (z.outfit === "pantalon") return `<path d="M36 92 h13 l-1 34 h-11 z M51 92 h13 l-1 34 h-11 z" fill="${low}" ${st}/><path d="M34 66 L66 66 L69 95 L31 95 Z" fill="${z.dress}" ${st}/>`;
   if (z.outfit === "short") return `<path d="M35 92 h14 l-1 14 h-12 z M51 92 h14 l-1 14 h-12 z" fill="${low}" ${st}/><path d="M34 66 L66 66 L69 95 L31 95 Z" fill="${z.dress}" ${st}/>`;
-  return `<path d="M34 66 L66 66 L76 108 L24 108 Z" fill="${z.dress}" ${st}/><path d="M24 108 L76 108 L72 100 L28 100 Z" fill="${z.dress2}"/>`;
+  return `<path d="M34 66 L66 66 L76 108 L24 108 Z" fill="${z.dress}" ${st}/><path d="M24 108 L76 108 L72.9 95 L27.1 95 Z" fill="${low}" ${st}/>`;
 }
-function zombinette(pose = "idle") {
-  const z = Object.assign({}, ZDEF, S.zomb || {});
+function zombinette(pose = "idle", over) {
+  const z = Object.assign({}, ZDEF, S.zomb || {}, over);
   const sleeve = ` style="stroke:${z.outfit === "veste" ? z.dress : limbOf(z)}"`, hc = handOf(z);
   const arm = d => `<path d="${d}" class="zarm-o"/><path d="${d}" class="zarm"${sleeve}/>`;
   const hand = (x, y, fx, fy) => {
@@ -1514,7 +1514,7 @@ function cabinScreen(chosen) {
   const decoRow = part => { const opts = DECOR[part].filter(([did]) => decorOwned(part, did)); return opts.length > 1 ? `<div class="zopts">${opts.map(([did]) => `<button class="zopt deco ${d[part] === did ? "on" : ""}" data-part="${part}" data-d="${did}">${itemThumb(`${part}:${did}`)}</button>`).join("")}</div>` : ""; };
   const decos = ["mur", "sol", "fenetre"].map(decoRow).filter(Boolean).join("");
   const stored = (S.cabin.hidden || []).filter(id => S.cabin.items.includes(id));
-  view(`<div class="section cabinpg">${ribbon("Zombidette")}${tabs}
+  view(`<div class="section cabinpg">${tabs}
     ${hasReward() ? `<div class="cabinpick" id="cabinPickTab"></div>` : ""}
     <div class="cabinwrap roomwrap" id="room">${cabinSvg(true)}<div class="bin" id="bin"><i class="ki" style="--ki:url(img/kenney/ic/basket.png)"></i></div></div>
     <p class="tagline">${S.cabin.items.length ? "Glisse un objet pour le déplacer, ou dans le panier pour le ranger." : "La chambre est vide… Finis une partie pour choisir un objet!"}</p>
@@ -1558,22 +1558,49 @@ function enableDrag(svg) {
     cur = null;
   };
 }
+const ZTABS = [["peau", "🧑", "Peau", ["skin"]], ["cheveux", "💇‍♀️", "Cheveux", ["style", "hair"]], ["linge", "👗", "Linge", ["outfit", "motif"]], ["couleurs", "🎨", "Couleurs", []], ["souliers", "👟", "Souliers", ["shoes"]], ["mains", "🧤", "Mains", ["hands", "acc"]]];
+const ZTHUMB = { style: "4 -4 92 92", outfit: "16 60 68 68", motif: "30 63 40 40", acc: "-2 58 46 52" };
+const ZNOMS = { frise: "Frisé", couettes: "Couettes", court: "Court", long: "Long", veste: "Veste", robe: "Robe", pantalon: "Pantalon", short: "Short", etoile: "Étoile", coeur: "Cœur", eclair: "Éclair", note: "Note", crane: "Crâne", aucun: "Rien" };
+const ZPIECES = [["dress", "Haut"], ["dress2", "Bas"]];
+let zTab = "cheveux", zPiece = "dress";
 function zombEditor(tabs) {
-  const z = Object.assign({}, ZDEF, S.zomb || {});
-  const sw = (key, list) => `<div class="zrow"><div class="zopts">${list.map(([v, a]) => key === "style" || key === "motif" || key === "outfit" || key === "acc"
-    ? `<button class="zopt txt ${z[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}">${a}</button>`
-    : `<button class="zopt ${z[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}" style="background:${key === "hands" && v === PEAU ? limbOf(z) : v}" aria-label="${a}"></button>`).join("")}</div></div>`;
-  const rows = [["🧑", "Peau", sw("skin", ZOPT.skin)], ["💇‍♀️", "Cheveux", sw("style", ZOPT.style) + sw("hair", ZOPT.hair)], ["👗", "Vêtements", sw("outfit", ZOPT.outfit) + sw("dress", ZOPT.dress) + sw("dress2", ZOPT.dress2) + sw("motif", ZOPT.motif)], ["👟", "Souliers", sw("shoes", ZOPT.shoes)], ["🧤", "Mains", sw("hands", ZOPT.hands)], ["🎈", "Ballon", sw("acc", ZOPT.acc)]];
-  view(`<div class="section cabinpg">${ribbon("Zombidette")}${tabs}
-    <div class="zedit"><div class="zprev" id="zprev">${zombinette("idle")}</div>
-      <div class="zparts">${rows.map(([ic, lb, html]) => `<div class="zpart"><div class="zlab">${lb}</div>${html}</div>`).join("")}</div></div></div>`, "cabin");
+  const look = () => Object.assign({}, ZDEF, S.zomb || {});
+  const thumb = (k, v) => zombinette("idle", { [k]: v }).replace('viewBox="0 0 100 140"', `viewBox="${ZTHUMB[k]}"`);
+  const couleur = (k, v) => k === "hands" && v === PEAU ? limbOf(look()) : v;
+  view(`<div class="section cabinpg zed">${tabs}
+    <div class="zstage" id="zstage"><div class="zfloor"></div><div class="zdoll" id="zprev"></div></div>
+    <div class="zpanel"><div class="ztabs">${ZTABS.map(([id, emo, lb]) => `<button data-zt="${id}"><span>${emo}</span><small>${lb}</small></button>`).join("")}</div>
+      <div class="ztray" id="ztray"></div></div></div>`, "cabin");
   app.querySelectorAll("[data-room]").forEach(b => b.onclick = () => { cabinRoom = b.dataset.room; cabinScreen(true); });
-  app.querySelectorAll(".zopt").forEach(b => b.onclick = () => {
-    S.zomb = Object.assign({}, ZDEF, S.zomb || {}, { [b.dataset.k]: b.dataset.v }, b.dataset.k === "hands" ? { handsSet: true } : {}); save();
-    app.querySelectorAll(`.zopt[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle("on", x === b));
-    const peau = app.querySelector(`.zopt[data-k="hands"][data-v="${PEAU}"]`); if (peau) peau.style.background = limbOf(Object.assign({}, ZDEF, S.zomb));
-    $("#zprev").innerHTML = zombinette(b.dataset.k === "acc" ? "idle" : "happy"); clearTimeout(zombEditor.t); zombEditor.t = setTimeout(() => { if ($("#zprev")) $("#zprev").innerHTML = zombinette("idle"); }, 900);
-  });
+  const pose = p => { const d = $("#zprev"); if (d) d.innerHTML = zombinette(p).replace("viewBox", `preserveAspectRatio="xMidYMax meet" viewBox`); };
+  const mark = () => { app.querySelectorAll(".zo").forEach(b => { const { k, v } = b.dataset;
+    b.classList.toggle("on", look()[k] === v);
+    if (ZTHUMB[k]) b.innerHTML = thumb(k, v); else b.style.background = couleur(k, v); });
+    app.querySelectorAll("[data-piece] i").forEach(i => i.style.background = look()[i.parentNode.dataset.piece]); };
+  const open = id => {
+    zTab = id; app.querySelectorAll("[data-zt]").forEach(b => b.classList.toggle("on", b.dataset.zt === id));
+    const tray = $("#ztray"), pieces = id === "couleurs" ? ZPIECES : null;
+    const keys = pieces ? [zPiece] : ZTABS.find(t => t[0] === id)[3];
+    tray.className = `ztray z-${id}`; tray.scrollTop = 0;
+    tray.innerHTML = (pieces ? `<div class="zpieces">${pieces.map(([k, nom]) => `<button data-piece="${k}" class="${k === zPiece ? "on" : ""}"><i></i>${nom}</button>`).join("")}</div>` : "") + keys.map(k => `<div class="zgrp ${ZTHUMB[k] ? "zshapes" : "zcols"} zk-${k}">${ZOPT[k].map(([v, nom]) => `<button class="zo" data-k="${k}" data-v="${v}" aria-label="${ZTHUMB[k] ? ZNOMS[v] : nom}"></button>`).join("")}</div>`).join("");
+    mark();
+    tray.querySelectorAll("[data-piece]").forEach(b => b.onclick = () => { zPiece = b.dataset.piece; open("couleurs"); });
+    tray.querySelectorAll(".zo").forEach(b => b.onclick = () => {
+      const { k, v } = b.dataset;
+      S.zomb = Object.assign({}, ZDEF, S.zomb || {}, { [k]: v }, k === "hands" ? { handsSet: true } : {}); save(); mark();
+      pose(k === "acc" ? "idle" : "happy"); clearTimeout(zombEditor.t); zombEditor.t = setTimeout(() => pose("idle"), 900);
+    });
+  };
+  app.querySelectorAll("[data-zt]").forEach(b => b.onclick = () => open(b.dataset.zt));
+  $("#zstage").onclick = e => {
+    const svg = $("#zprev svg"), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const { x, y } = p.matrixTransform(svg.getScreenCTM().inverse()), near = (cx, cy, r) => Math.hypot(x - cx, y - cy) < r;
+    if (x < -8 || x > 108 || y < -8 || y > 140) return;
+    sfx("tap");
+    if (zTab === "couleurs" && y >= 66 && y <= 126 && x > 27 && x < 73) { zPiece = y > 94 ? "dress2" : "dress"; return open("couleurs"); }
+    open(near(12, 72, 13) || near(20, 101, 13) || near(87, 54, 13) ? "mains" : near(50, 44, 19) ? "peau" : y < 66 ? "cheveux" : y > 115 ? "souliers" : "linge");
+  };
+  pose("idle"); open(zTab);
 }
 function offerCabin(box, silent) {
   const left = rewardPool();
